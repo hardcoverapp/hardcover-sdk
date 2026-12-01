@@ -10,6 +10,12 @@ query GetAuthorBySlug($slug: String!) {
   }
 }
 
+query GetAuthors($ids: [Int!]!) {
+  authors(where: { id: { _in: $ids } }) {
+    ...AuthorDetail
+  }
+}
+
 # Books the author has a credit on, most readers first. Queried as books (not
 # contributions) so a book with two credits (author and narrator) appears once.
 # book_status_id 1 is an active book, as the site lists them.
@@ -39,6 +45,13 @@ query GetAuthorSeries($authorId: Int!) {
 
 query GetSeries($id: Int!) {
   series_by_pk(id: $id) {
+    ...SeriesDetail
+  }
+}
+
+# "Series" is its own plural, so this one says how it looks them up.
+query GetSeriesByIds($ids: [Int!]!) {
+  series(where: { id: { _in: $ids } }) {
     ...SeriesDetail
   }
 }

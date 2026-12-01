@@ -13,6 +13,7 @@ import type {
 } from "../generated/graphql.ts";
 import { operations } from "../operations.ts";
 import type { Platform } from "../generated/enums.ts";
+import { manyById } from "./many.ts";
 import { capped, DEFAULT_LIMIT, toPage, type Page, type PageOptions } from "./page.ts";
 import { nonNull, required } from "./shared.ts";
 
@@ -80,18 +81,11 @@ export class BooksResource {
 
   /**
    * Books in the order you passed their ids; ids that don't exist are skipped.
+   * One request per 1,000 ids.
    * Scopes: `read:catalog`.
    */
   async getMany(ids: number[]): Promise<BookSummary[]> {
-    if (ids.length === 0) return [];
-
-    const { books } = await this.client.request(operations.GetBooks, { ids });
-
-    // The API returns them in its own order; put them back in yours.
-    const byId = new Map(books.map((book) => [book.id, book]));
-    const inOrder = ids.map((id) => byId.get(id));
-
-    return inOrder.filter((book): book is BookSummary => book !== undefined);
+    return manyById("books", ids, async (ids) => (await this.client.request(operations.GetBooks, { ids })).books);
   }
 
   /** A book's editions, most-read first. Scopes: `read:catalog`. */

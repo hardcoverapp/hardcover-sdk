@@ -201,6 +201,12 @@ export const operations = {
    */
   GetAuthorBySlug: documents.GetAuthorBySlugDocument,
   /**
+   * Query `GetAuthors` on `authors`.
+   *
+   * Scopes: one of `read:catalog`, `read:catalog:data`, `read:catalog:search`.
+   */
+  GetAuthors: documents.GetAuthorsDocument,
+  /**
    * Query `GetAuthorSeries` on `series`.
    *
    * Scopes: one of `read:catalog`, `read:catalog:data`, `read:catalog:search`.
@@ -422,6 +428,12 @@ export const operations = {
    * Scopes: one of `read:catalog`, `read:catalog:data`, `read:catalog:search`.
    */
   GetSeriesBooks: documents.GetSeriesBooksDocument,
+  /**
+   * Query `GetSeriesByIds` on `series`.
+   *
+   * Scopes: one of `read:catalog`, `read:catalog:data`, `read:catalog:search`.
+   */
+  GetSeriesByIds: documents.GetSeriesByIdsDocument,
   /**
    * Query `GetSeriesBySlug` on `series`.
    *

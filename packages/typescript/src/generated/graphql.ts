@@ -7817,6 +7817,13 @@ export type GetAuthorBySlugQueryVariables = Exact<{
 
 export type GetAuthorBySlugQuery = { authors: Array<{ bio: string | null, location: string | null, id: number, slug: string | null, name: string, bornYear: number | null, deathYear: number | null, usersCount: number, canonicalId: number | null, cachedImage: unknown, booksCount: number, country: { id: number, name: string | null, code2: string | null } | null }> };
 
+export type GetAuthorsQueryVariables = Exact<{
+  ids: Array<number> | number;
+}>;
+
+
+export type GetAuthorsQuery = { authors: Array<{ bio: string | null, location: string | null, id: number, slug: string | null, name: string, bornYear: number | null, deathYear: number | null, usersCount: number, canonicalId: number | null, cachedImage: unknown, booksCount: number, country: { id: number, name: string | null, code2: string | null } | null }> };
+
 export type GetAuthorBooksQueryVariables = Exact<{
   authorId: number;
   limit?: number | null | undefined;
@@ -7839,6 +7846,13 @@ export type GetSeriesQueryVariables = Exact<{
 
 
 export type GetSeriesQuery = { series_by_pk: { description: string | null, id: number, slug: string, name: string, canonicalId: number | null, booksCount: number, primaryBooksCount: number | null, isCompleted: boolean | null, author: { id: number, slug: string | null, name: string, cachedImage: unknown, booksCount: number } | null } | null };
+
+export type GetSeriesByIdsQueryVariables = Exact<{
+  ids: Array<number> | number;
+}>;
+
+
+export type GetSeriesByIdsQuery = { series: Array<{ description: string | null, id: number, slug: string, name: string, canonicalId: number | null, booksCount: number, primaryBooksCount: number | null, isCompleted: boolean | null, author: { id: number, slug: string | null, name: string, cachedImage: unknown, booksCount: number } | null }> };
 
 export type GetSeriesBySlugQueryVariables = Exact<{
   slug: string;
@@ -9574,6 +9588,33 @@ fragment AuthorDetail on authors {
     code2
   }
 }`) as unknown as TypedDocumentString<GetAuthorBySlugQuery, GetAuthorBySlugQueryVariables>;
+export const GetAuthorsDocument = new TypedDocumentString(`
+    query GetAuthors($ids: [Int!]!) {
+  authors(where: { id: { _in: $ids } }) {
+    ...AuthorDetail
+  }
+}
+    fragment AuthorSummary on authors {
+  id
+  slug
+  name
+  cachedImage: cached_image
+  booksCount: books_count
+}
+fragment AuthorDetail on authors {
+  ...AuthorSummary
+  bio
+  bornYear: born_year
+  deathYear: death_year
+  location
+  usersCount: users_count
+  canonicalId: canonical_id
+  country {
+    id
+    name
+    code2
+  }
+}`) as unknown as TypedDocumentString<GetAuthorsQuery, GetAuthorsQueryVariables>;
 export const GetAuthorBooksDocument = new TypedDocumentString(`
     query GetAuthorBooks($authorId: Int!, $limit: Int = 25, $offset: Int = 0) {
   books(
@@ -9651,6 +9692,35 @@ fragment SeriesDetail on series {
     ...AuthorSummary
   }
 }`) as unknown as TypedDocumentString<GetSeriesQuery, GetSeriesQueryVariables>;
+export const GetSeriesByIdsDocument = new TypedDocumentString(`
+    query GetSeriesByIds($ids: [Int!]!) {
+  series(where: { id: { _in: $ids } }) {
+    ...SeriesDetail
+  }
+}
+    fragment AuthorSummary on authors {
+  id
+  slug
+  name
+  cachedImage: cached_image
+  booksCount: books_count
+}
+fragment SeriesSummary on series {
+  id
+  slug
+  name
+  booksCount: books_count
+  primaryBooksCount: primary_books_count
+  isCompleted: is_completed
+}
+fragment SeriesDetail on series {
+  ...SeriesSummary
+  description
+  canonicalId: canonical_id
+  author {
+    ...AuthorSummary
+  }
+}`) as unknown as TypedDocumentString<GetSeriesByIdsQuery, GetSeriesByIdsQueryVariables>;
 export const GetSeriesBySlugDocument = new TypedDocumentString(`
     query GetSeriesBySlug($slug: String!) {
   series(where: { slug: { _eq: $slug } }, limit: 1) {
