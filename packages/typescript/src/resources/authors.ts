@@ -3,6 +3,7 @@ import type { WithJsonColumns } from "../core/json-columns.ts";
 import type { AuthorDetailFragment, SeriesSummaryFragment } from "../generated/graphql.ts";
 import { operations } from "../operations.ts";
 import type { BookSummary } from "./books.ts";
+import { manyById } from "./many.ts";
 import { capped, DEFAULT_LIMIT, toPage, type Page, type PageOptions } from "./page.ts";
 
 /**
@@ -34,6 +35,15 @@ export class AuthorsResource {
     const { authors } = await this.client.request(operations.GetAuthorBySlug, { slug });
 
     return authors[0] ?? null;
+  }
+
+  /**
+   * Authors in the order you passed their ids; ids that don't exist are skipped.
+   * A merged author comes back as it is, with `canonicalId`, as from `get`.
+   * One request per 100 ids. Scopes: `read:catalog`.
+   */
+  async getMany(ids: number[]): Promise<Author[]> {
+    return manyById("authors", ids, async (ids) => (await this.client.request(operations.GetAuthors, { ids })).authors);
   }
 
   /**

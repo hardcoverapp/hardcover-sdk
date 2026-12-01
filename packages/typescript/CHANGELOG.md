@@ -16,6 +16,9 @@ may rename or remove things; each one is listed here with what to change.
 - **`lists.setEdition(listId, bookId, editionId)`.** Changes the edition a book
   on a list shows, or `null` for the book's default edition. The server only
   accepts an edition of that book.
+- **Many authors or series at once.** `authors.getMany(ids)` and
+  `series.getMany(ids)` return full records in the order you pass their ids,
+  skipping ids that don't exist, in one request per 100 ids.
 - **Author country.** `authors.get` and `authors.getBySlug` return `country`
   (`id`, `name`, `code2`), or null when none is set.
 - **`likedByMe` on activities.** Every activity from `forUser`, `forBook` and
@@ -48,6 +51,9 @@ may rename or remove things; each one is listed here with what to change.
   percent along with the page or second it converts to, so the server keeps
   it as typed. Before, a 1% step on a short book could round to the same page
   and not change anything.
+- **`books.getMany` past 1,000 ids.** The API returns at most 1,000 books at a
+  time and cuts the rest without an error, so ids past that looked like books
+  that don't exist. It now asks for 1,000 at a time, and for a repeated id once.
 - **A percent under 100 never finishes a book.** On a book under 100 pages,
   `reads.setProgress({ percent: 99 })` rounded up to the last page, which
   marked the book Read. It now stops one page (or second) short, like the

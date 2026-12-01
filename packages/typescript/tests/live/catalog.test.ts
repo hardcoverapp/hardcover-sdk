@@ -37,6 +37,25 @@ describeLive(`catalog: authors, series, editions, external ids (${target})`, () 
     expect(entries.some((e) => e.book?.id === book!.id)).toBe(true);
   });
 
+  it("many authors and series by id, past the API's row cap", async () => {
+    for (const table of ["authors", "series"] as const) {
+      // 150 real ids, in two pages because the API returns 100 at most, then
+      // reversed so the order asked for isn't the API's own.
+      const ids: number[] = [];
+      for (const [limit, offset] of [[100, 0], [50, 100]]) {
+        const page = await client.graphql<Record<string, { id: number }[]>>(
+          `query Ids { ${table}(limit: ${limit}, offset: ${offset}, order_by: [{ books_count: desc }, { id: asc }]) { id } }`,
+        );
+        ids.push(...page[table]!.map((row) => row.id));
+      }
+      ids.reverse();
+
+      const records = await client[table].getMany(ids);
+      expect(records.map((record) => record.id)).toEqual(ids);
+      expect(await client[table].get(ids[120]!)).toEqual(records[120]);
+    }
+  });
+
   it("an edition by id", async () => {
     const { items } = await client.books.editions(427473, { limit: 1 });
     const edition = await client.books.edition(items[0]!.id);
