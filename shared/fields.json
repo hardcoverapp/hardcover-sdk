@@ -3,5 +3,13 @@
   "Book": {
     "fragment": "BookDetail",
     "concise": ["id", "slug", "title", "cached_image", "cached_contributors"]
+  },
+  "Author": {
+    "fragment": "AuthorDetail",
+    "concise": ["id", "slug", "name", "cached_image"]
+  },
+  "Series": {
+    "fragment": "SeriesDetail",
+    "concise": ["id", "slug", "name", "author"]
   }
 }

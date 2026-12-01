@@ -5,7 +5,7 @@ import Testing
 // Runs shared/conformance/resources/*.json for the resources ported so far, and
 // shared/conformance/fields.json (field selection). Each case calls one method
 // with JSON arguments and checks the requests sent and the value returned.
-private let ported = ["books", "me"]
+private let ported = ["books", "authors", "series", "me"]
 
 private let resourceCases: [JSONValue] = ported.flatMap { name -> [JSONValue] in
     let path = "conformance/resources/\(name).json"
@@ -32,6 +32,15 @@ private func call(_ hc: HardcoverClient, _ method: String, _ args: [JSONValue]) 
     case "books.get": return try await hc.books.get(args[0].int!).full
     case "books.getBySlug": return try await hc.books.getBySlug(args[0].stringValue!).full
     case "books.getMany": return try await hc.books.getMany(args[0].arrayValue!.compactMap(\.int))
+    case "authors.get": return try await hc.authors.get(args[0].int!).full
+    case "authors.getBySlug": return try await hc.authors.getBySlug(args[0].stringValue!).full
+    case "authors.getMany": return try await hc.authors.getMany(args[0].arrayValue!.compactMap(\.int))
+    case "authors.books": return try await hc.authors.books(args[0].int!, limit: limit, offset: offset)
+    case "authors.series": return try await hc.authors.series(args[0].int!)
+    case "series.get": return try await hc.series.get(args[0].int!).full
+    case "series.getBySlug": return try await hc.series.getBySlug(args[0].stringValue!).full
+    case "series.getMany": return try await hc.series.getMany(args[0].arrayValue!.compactMap(\.int))
+    case "series.books": return try await hc.series.books(args[0].int!, limit: options["limit"]?.int ?? 50, offset: offset)
     case "books.editions": return try await hc.books.editions(args[0].int!, limit: limit, offset: offset)
     case "books.findByIsbn": return try await hc.books.findByIsbn(strings(args[0]))
     case "books.friends": return try await hc.books.friends(args[0].int!, limit: limit)

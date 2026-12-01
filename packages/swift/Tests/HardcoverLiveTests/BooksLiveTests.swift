@@ -25,7 +25,9 @@ struct BooksLiveTests {
 
         let trending = try await hc.books.trending(limit: 3)
         let ids = ([bySlug.id] + trending.items.map(\.id)).reversed().map { $0 }
-        #expect(try await hc.books.getMany(ids).map(\.id) == ids)
+        let found = try await hc.books.getMany(ids + [2_000_000_000])
+        #expect(found.items.map(\.id) == ids)
+        #expect(found.missing == [2_000_000_000])
     }
 
     @Test func conciseAndFieldsMatchFull() async throws {

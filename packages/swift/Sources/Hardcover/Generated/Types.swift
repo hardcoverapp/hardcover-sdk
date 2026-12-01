@@ -697,6 +697,11 @@ public struct GetAuthorBySlugQuery: Decodable, Sendable, Hashable {
     public let authors: [AuthorDetail]
 }
 
+/// The data `GetAuthors` returns.
+public struct GetAuthorsQuery: Decodable, Sendable, Hashable {
+    public let authors: [AuthorDetail]
+}
+
 /// The data `GetAuthorSeries` returns.
 public struct GetAuthorSeriesQuery: Decodable, Sendable, Hashable {
     public let series: [SeriesSummary]
@@ -1176,6 +1181,11 @@ public struct GetSeriesBooksQuery: Decodable, Sendable, Hashable {
     }
 }
 
+/// The data `GetSeriesByIds` returns.
+public struct GetSeriesByIdsQuery: Decodable, Sendable, Hashable {
+    public let series: [SeriesDetail]
+}
+
 /// The data `GetSeriesBySlug` returns.
 public struct GetSeriesBySlugQuery: Decodable, Sendable, Hashable {
     public let series: [SeriesDetail]
@@ -1636,6 +1646,7 @@ public enum TypedOperations {
     public static let getAuthor = TypedOperation<GetAuthorQuery>(Operations.getAuthor)
     public static let getAuthorBooks = TypedOperation<GetAuthorBooksQuery>(Operations.getAuthorBooks)
     public static let getAuthorBySlug = TypedOperation<GetAuthorBySlugQuery>(Operations.getAuthorBySlug)
+    public static let getAuthors = TypedOperation<GetAuthorsQuery>(Operations.getAuthors)
     public static let getAuthorSeries = TypedOperation<GetAuthorSeriesQuery>(Operations.getAuthorSeries)
     public static let getBlockedUsers = TypedOperation<GetBlockedUsersQuery>(Operations.getBlockedUsers)
     public static let getBook = TypedOperation<GetBookQuery>(Operations.getBook)
@@ -1673,6 +1684,7 @@ public enum TypedOperations {
     public static let getPromptsForUser = TypedOperation<GetPromptsForUserQuery>(Operations.getPromptsForUser)
     public static let getSeries = TypedOperation<GetSeriesQuery>(Operations.getSeries)
     public static let getSeriesBooks = TypedOperation<GetSeriesBooksQuery>(Operations.getSeriesBooks)
+    public static let getSeriesByIds = TypedOperation<GetSeriesByIdsQuery>(Operations.getSeriesByIds)
     public static let getSeriesBySlug = TypedOperation<GetSeriesBySlugQuery>(Operations.getSeriesBySlug)
     public static let getStatsLibrary = TypedOperation<GetStatsLibraryQuery>(Operations.getStatsLibrary)
     public static let getUser = TypedOperation<GetUserQuery>(Operations.getUser)

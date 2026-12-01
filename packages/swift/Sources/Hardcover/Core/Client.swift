@@ -54,6 +54,8 @@ public final class HardcoverClient: Sendable {
 
     public var me: MeResource { MeResource(client: self) }
     public var books: BooksResource { BooksResource(client: self) }
+    public var authors: AuthorsResource { AuthorsResource(client: self) }
+    public var series: SeriesResource { SeriesResource(client: self) }
 
     let meCache = MeCache()
 

@@ -27,16 +27,12 @@ public struct BooksResource: Sendable {
         RecordRequest(client: client, operation: Operations.getBookBySlug, variables: ["slug": .string(slug)]) { $0["books"]?[0] }
     }
 
-    /// Books in the order you passed their ids; ids that don't exist are skipped.
-    /// Scopes: `read:catalog`.
-    public func getMany(_ ids: [Int]) async throws -> [BookSummary] {
-        if ids.isEmpty { return [] }
-
-        let books = try await client.request(TypedOperations.getBooks, variables: ["ids": .ints(ids)]).books
-
-        // The API returns them in its own order; put them back in yours.
-        let byId = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return ids.compactMap { byId[$0] }
+    /// Books by id, in the order you passed them, and the ids with no book.
+    /// One request per 1,000 ids. Scopes: `read:catalog`.
+    public func getMany(_ ids: [Int]) async throws -> Found<BookSummary> {
+        try await manyById("books", ids, id: \.id) { ids in
+            try await client.request(TypedOperations.getBooks, variables: ["ids": .ints(ids)]).books
+        }
     }
 
     /// A book's editions, most-read first. Scopes: `read:catalog`.
@@ -100,7 +96,7 @@ public struct BooksResource: Sendable {
         }
 
         let ids = book.cachedSimilarBookIds.compactMap { $0 }
-        let books = try await getMany(Array(ids.dropFirst(offset).prefix(limit)))
+        let books = try await getMany(Array(ids.dropFirst(offset).prefix(limit))).items
 
         return SimilarBooks(
             page: Page(books, limit: limit, offset: offset, hasMore: offset + limit < ids.count),
@@ -131,7 +127,7 @@ public struct BooksResource: Sendable {
         let ids = (trending.ids ?? []).compactMap { $0 }
 
         // hasMore follows the id page, even if a few of those books no longer exist.
-        return Page(try await getMany(ids), limit: limit, offset: offset, hasMore: ids.count == limit)
+        return Page(try await getMany(ids).items, limit: limit, offset: offset, hasMore: ids.count == limit)
     }
 }
 

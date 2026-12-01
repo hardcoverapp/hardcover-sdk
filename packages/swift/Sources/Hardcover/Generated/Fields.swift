@@ -98,6 +98,117 @@ bookSeries: book_series(where: { series: { canonical_id: { _is_null: true } } })
     public var concise: Concise { Concise(id: id, slug: slug, title: title, cachedImage: cachedImage, cachedContributors: cachedContributors) }
 }
 
+/// A author with every field.
+public typealias Author = AuthorDetail
+
+extension AuthorDetail: Selectable {
+    public static let fragmentName = "AuthorDetail"
+
+    public static let selectableFields: [SelectableField<AuthorDetail>] = [
+        .init("id", \.id, selection: #"""
+id
+"""#, fragments: [], concise: true),
+        .init("slug", \.slug, selection: #"""
+slug
+"""#, fragments: [], concise: true),
+        .init("name", \.name, selection: #"""
+name
+"""#, fragments: [], concise: true),
+        .init("cachedImage", \.cachedImage, selection: #"""
+cachedImage: cached_image
+"""#, fragments: [], concise: true),
+        .init("booksCount", \.booksCount, selection: #"""
+booksCount: books_count
+"""#, fragments: []),
+        .init("bio", \.bio, selection: #"""
+bio
+"""#, fragments: []),
+        .init("bornYear", \.bornYear, selection: #"""
+bornYear: born_year
+"""#, fragments: []),
+        .init("deathYear", \.deathYear, selection: #"""
+deathYear: death_year
+"""#, fragments: []),
+        .init("location", \.location, selection: #"""
+location
+"""#, fragments: []),
+        .init("usersCount", \.usersCount, selection: #"""
+usersCount: users_count
+"""#, fragments: []),
+        .init("canonicalId", \.canonicalId, selection: #"""
+canonicalId: canonical_id
+"""#, fragments: []),
+        .init("country", \.country, selection: #"""
+country {
+  id
+  name
+  code2
+}
+"""#, fragments: []),
+    ]
+
+    /// What a list row needs to show a author and open it.
+    public struct Concise: Decodable, Sendable, Hashable {
+        public let id: Int
+        public let slug: String?
+        public let name: String
+        public let cachedImage: CachedImage
+    }
+
+    /// This author's concise fields, for views that take a `Author.Concise`.
+    public var concise: Concise { Concise(id: id, slug: slug, name: name, cachedImage: cachedImage) }
+}
+
+/// A series with every field.
+public typealias Series = SeriesDetail
+
+extension SeriesDetail: Selectable {
+    public static let fragmentName = "SeriesDetail"
+
+    public static let selectableFields: [SelectableField<SeriesDetail>] = [
+        .init("id", \.id, selection: #"""
+id
+"""#, fragments: [], concise: true),
+        .init("slug", \.slug, selection: #"""
+slug
+"""#, fragments: [], concise: true),
+        .init("name", \.name, selection: #"""
+name
+"""#, fragments: [], concise: true),
+        .init("booksCount", \.booksCount, selection: #"""
+booksCount: books_count
+"""#, fragments: []),
+        .init("primaryBooksCount", \.primaryBooksCount, selection: #"""
+primaryBooksCount: primary_books_count
+"""#, fragments: []),
+        .init("isCompleted", \.isCompleted, selection: #"""
+isCompleted: is_completed
+"""#, fragments: []),
+        .init("description", \.description, selection: #"""
+description
+"""#, fragments: []),
+        .init("canonicalId", \.canonicalId, selection: #"""
+canonicalId: canonical_id
+"""#, fragments: []),
+        .init("author", \.author, selection: #"""
+author {
+  ...AuthorSummary
+}
+"""#, fragments: ["AuthorSummary"], concise: true),
+    ]
+
+    /// What a list row needs to show a series and open it.
+    public struct Concise: Decodable, Sendable, Hashable {
+        public let id: Int
+        public let slug: String
+        public let name: String
+        public let author: AuthorSummary?
+    }
+
+    /// This series's concise fields, for views that take a `Series.Concise`.
+    public var concise: Concise { Concise(id: id, slug: slug, name: name, author: author) }
+}
+
 enum SelectionFragments {
     static let all: [String: String] = [
         "AuthorSummary": #"""

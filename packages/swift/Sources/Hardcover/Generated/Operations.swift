@@ -714,6 +714,36 @@ fragment AuthorSummary on authors {
   booksCount: books_count
 }
 """#)
+    public static let getAuthors = Operation(name: "GetAuthors", kind: .query, document: #"""
+query GetAuthors($ids: [Int!]!) {
+  authors(where: { id: { _in: $ids } }) {
+    ...AuthorDetail
+  }
+}
+
+fragment AuthorDetail on authors {
+  ...AuthorSummary
+  bio
+  bornYear: born_year
+  deathYear: death_year
+  location
+  usersCount: users_count
+  canonicalId: canonical_id
+  country {
+    id
+    name
+    code2
+  }
+}
+
+fragment AuthorSummary on authors {
+  id
+  slug
+  name
+  cachedImage: cached_image
+  booksCount: books_count
+}
+"""#)
     public static let getAuthorSeries = Operation(name: "GetAuthorSeries", kind: .query, document: #"""
 query GetAuthorSeries($authorId: Int!) {
   series(
@@ -2140,6 +2170,39 @@ fragment BookSummary on books {
   cachedFeaturedSeries: cached_featured_series
 }
 """#)
+    public static let getSeriesByIds = Operation(name: "GetSeriesByIds", kind: .query, document: #"""
+query GetSeriesByIds($ids: [Int!]!) {
+  series(where: { id: { _in: $ids } }) {
+    ...SeriesDetail
+  }
+}
+
+fragment AuthorSummary on authors {
+  id
+  slug
+  name
+  cachedImage: cached_image
+  booksCount: books_count
+}
+
+fragment SeriesDetail on series {
+  ...SeriesSummary
+  description
+  canonicalId: canonical_id
+  author {
+    ...AuthorSummary
+  }
+}
+
+fragment SeriesSummary on series {
+  id
+  slug
+  name
+  booksCount: books_count
+  primaryBooksCount: primary_books_count
+  isCompleted: is_completed
+}
+"""#)
     public static let getSeriesBySlug = Operation(name: "GetSeriesBySlug", kind: .query, document: #"""
 query GetSeriesBySlug($slug: String!) {
   series(where: { slug: { _eq: $slug } }, limit: 1) {
@@ -3072,6 +3135,7 @@ fragment VibeSummary on vibes {
         "GetAuthor": getAuthor,
         "GetAuthorBooks": getAuthorBooks,
         "GetAuthorBySlug": getAuthorBySlug,
+        "GetAuthors": getAuthors,
         "GetAuthorSeries": getAuthorSeries,
         "GetBlockedUsers": getBlockedUsers,
         "GetBook": getBook,
@@ -3109,6 +3173,7 @@ fragment VibeSummary on vibes {
         "GetPromptsForUser": getPromptsForUser,
         "GetSeries": getSeries,
         "GetSeriesBooks": getSeriesBooks,
+        "GetSeriesByIds": getSeriesByIds,
         "GetSeriesBySlug": getSeriesBySlug,
         "GetStatsLibrary": getStatsLibrary,
         "GetUser": getUser,

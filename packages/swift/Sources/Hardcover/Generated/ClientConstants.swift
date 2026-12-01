@@ -13,6 +13,7 @@ public enum ClientConstants {
     public static let maxTopLevelFields = 5
     public static let rowCaps: [String: Int] = [
         "activities": 100,
+        "authors": 100,
         "book_series": 997,
         "books": 1000,
         "books_trending": 100,
@@ -24,6 +25,7 @@ public enum ClientConstants {
         "prompt_books_summary": 100,
         "prompts": 100,
         "reading_journals": 100,
+        "series": 100,
         "user_book_reads": 1000,
         "vibes": 100,
     ]
