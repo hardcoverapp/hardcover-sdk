@@ -13,7 +13,7 @@ import type {
 } from "../generated/graphql.ts";
 import { operations } from "../operations.ts";
 import type { Platform } from "../generated/enums.ts";
-import { manyById } from "./many.ts";
+import { manyById, type Found } from "./many.ts";
 import { capped, DEFAULT_LIMIT, toPage, type Page, type PageOptions } from "./page.ts";
 import { nonNull, required } from "./shared.ts";
 
@@ -80,11 +80,11 @@ export class BooksResource {
   }
 
   /**
-   * Books in the order you passed their ids; ids that don't exist are skipped.
+   * Books by id, in the order you passed them, and the ids with no book.
    * One request per 1,000 ids.
    * Scopes: `read:catalog`.
    */
-  async getMany(ids: number[]): Promise<BookSummary[]> {
+  async getMany(ids: number[]): Promise<Found<BookSummary>> {
     return manyById("books", ids, async (ids) => (await this.client.request(operations.GetBooks, { ids })).books);
   }
 
@@ -168,7 +168,7 @@ export class BooksResource {
     const ids = nonNull(book.cachedSimilarBookIds as (number | null)[] | null);
     const updatedAt = book.cachedSimilarBooksUpdatedAt ?? null;
 
-    const books = await this.getMany(ids.slice(offset, offset + limit));
+    const { items: books } = await this.getMany(ids.slice(offset, offset + limit));
 
     return { ...toPage(books, limit, offset), hasMore: offset + limit < ids.length, updatedAt };
   }
@@ -198,7 +198,7 @@ export class BooksResource {
     const { books_trending } = await this.client.request(operations.TrendingBookIds, { duration, limit, offset });
     const ids = nonNull(required(books_trending, "books_trending", "result").ids);
 
-    const books = await this.getMany(ids);
+    const { items: books } = await this.getMany(ids);
 
     // hasMore follows the id page, even if a few of those books no longer exist.
     // (No `await` inside the spread: React Native's Babel transform mishandles it.)

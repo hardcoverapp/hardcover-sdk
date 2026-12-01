@@ -2362,13 +2362,13 @@
         },
         {
           "name": "getMany",
-          "summary": "Books in the order you list their ids; ids that don't exist are skipped. One request per 1,000 ids.",
+          "summary": "Books in the order you list their ids (items), and the ids with no book (missing). One request per 1,000 ids.",
           "scopes": [
             "read:catalog"
           ],
           "writes": false,
           "destructive": false,
-          "returns": "BookSummary[]",
+          "returns": "Found<BookSummary>",
           "params": [
             {
               "name": "ids",
@@ -2710,13 +2710,13 @@
         },
         {
           "name": "getMany",
-          "summary": "Authors in the order you list their ids; ids that don't exist are skipped. One request per 100 ids.",
+          "summary": "Authors in the order you list their ids (items), and the ids with no author (missing). One request per 100 ids.",
           "scopes": [
             "read:catalog"
           ],
           "writes": false,
           "destructive": false,
-          "returns": "Author[]",
+          "returns": "Found<Author>",
           "params": [
             {
               "name": "ids",
@@ -2838,13 +2838,13 @@
         },
         {
           "name": "getMany",
-          "summary": "Series in the order you list their ids; ids that don't exist are skipped. One request per 100 ids.",
+          "summary": "Series in the order you list their ids (items), and the ids with no series (missing). One request per 100 ids.",
           "scopes": [
             "read:catalog"
           ],
           "writes": false,
           "destructive": false,
-          "returns": "Series[]",
+          "returns": "Found<Series>",
           "params": [
             {
               "name": "ids",

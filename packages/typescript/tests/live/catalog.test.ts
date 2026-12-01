@@ -50,7 +50,8 @@ describeLive(`catalog: authors, series, editions, external ids (${target})`, () 
       }
       ids.reverse();
 
-      const records = await client[table].getMany(ids);
+      const { items: records, missing } = await client[table].getMany([...ids, 2_000_000_000]);
+      expect(missing).toEqual([2_000_000_000]);
       expect(records.map((record) => record.id)).toEqual(ids);
       expect(await client[table].get(ids[120]!)).toEqual(records[120]);
     }
