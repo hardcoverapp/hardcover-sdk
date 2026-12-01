@@ -25,6 +25,8 @@ importers:
         specifier: ^8.3.1
         version: 8.3.1(@types/node@24.19.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
+  packages/swift: {}
+
   packages/typescript:
     devDependencies:
       '@babel/core':

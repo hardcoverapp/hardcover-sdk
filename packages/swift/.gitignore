@@ -1,0 +1,4 @@
+.build/
+.operations/
+.swiftpm/
+.index-build/

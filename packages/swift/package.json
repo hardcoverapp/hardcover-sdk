@@ -1,0 +1,10 @@
+{
+  "name": "@hardcover/swift",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "codegen": "node ../../scripts/case-operations.mjs --case camel --out .operations && node ../../scripts/validate-operations.mjs --dir .operations && node scripts/gen-shared.mjs && node scripts/gen-types.mjs",
+    "build": "swift build",
+    "test": "swift test"
+  }
+}
