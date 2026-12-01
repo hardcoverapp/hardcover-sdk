@@ -223,6 +223,138 @@
     }
   },
   {
+    "id": "reads/set-progress-percent-under-100-stops-short-of-the-end",
+    "method": "reads.setProgress",
+    "args": [7, { "percent": 99 }],
+    "responses": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "user_books_by_pk": {
+              "id": 7,
+              "book_id": 100,
+              "status_id": 2,
+              "user_book_reads": [
+                {
+                  "id": 2,
+                  "started_at": "2026-09-20",
+                  "finished_at": null,
+                  "edition": { "id": 5, "pages": 50, "audio_seconds": null, "reading_format_id": 1 }
+                },
+                {
+                  "id": 1,
+                  "started_at": "2026-09-01",
+                  "finished_at": "2026-09-10",
+                  "edition": { "id": 5, "pages": 50, "audio_seconds": null, "reading_format_id": 1 }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "status": 200,
+        "body": { "data": { "update_user_book_read": { "id": 2, "error": null, "user_book_read": { "id": 2 } } } }
+      }
+    ],
+    "expect": {
+      "requests": [
+        { "operationName": "GetUserBook", "variables": { "id": 7 } },
+        { "operationName": "UpdateUserBookRead", "variables": { "id": 2, "read": { "progress_pages": 49, "progress": 99 } } }
+      ],
+      "result": { "id": 2 }
+    }
+  },
+  {
+    "id": "reads/set-progress-percent-100-is-the-last-page",
+    "method": "reads.setProgress",
+    "args": [7, { "percent": 100 }],
+    "responses": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "user_books_by_pk": {
+              "id": 7,
+              "book_id": 100,
+              "status_id": 2,
+              "user_book_reads": [
+                {
+                  "id": 2,
+                  "started_at": "2026-09-20",
+                  "finished_at": null,
+                  "edition": { "id": 5, "pages": 50, "audio_seconds": null, "reading_format_id": 1 }
+                },
+                {
+                  "id": 1,
+                  "started_at": "2026-09-01",
+                  "finished_at": "2026-09-10",
+                  "edition": { "id": 5, "pages": 50, "audio_seconds": null, "reading_format_id": 1 }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "status": 200,
+        "body": { "data": { "update_user_book_read": { "id": 2, "error": null, "user_book_read": { "id": 2 } } } }
+      }
+    ],
+    "expect": {
+      "requests": [
+        { "operationName": "GetUserBook", "variables": { "id": 7 } },
+        { "operationName": "UpdateUserBookRead", "variables": { "id": 2, "read": { "progress_pages": 50, "progress": 100 } } }
+      ],
+      "result": { "id": 2 }
+    }
+  },
+  {
+    "id": "reads/set-progress-percent-lands-on-the-exact-page",
+    "method": "reads.setProgress",
+    "args": [7, { "percent": 7 }],
+    "responses": [
+      {
+        "status": 200,
+        "body": {
+          "data": {
+            "user_books_by_pk": {
+              "id": 7,
+              "book_id": 100,
+              "status_id": 2,
+              "user_book_reads": [
+                {
+                  "id": 2,
+                  "started_at": "2026-09-20",
+                  "finished_at": null,
+                  "edition": { "id": 5, "pages": 100, "audio_seconds": null, "reading_format_id": 1 }
+                },
+                {
+                  "id": 1,
+                  "started_at": "2026-09-01",
+                  "finished_at": "2026-09-10",
+                  "edition": { "id": 5, "pages": 100, "audio_seconds": null, "reading_format_id": 1 }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "status": 200,
+        "body": { "data": { "update_user_book_read": { "id": 2, "error": null, "user_book_read": { "id": 2 } } } }
+      }
+    ],
+    "expect": {
+      "requests": [
+        { "operationName": "GetUserBook", "variables": { "id": 7 } },
+        { "operationName": "UpdateUserBookRead", "variables": { "id": 2, "read": { "progress_pages": 7, "progress": 7 } } }
+      ],
+      "result": { "id": 2 }
+    }
+  },
+  {
     "id": "reads/set-progress-percent-to-seconds-for-audio",
     "method": "reads.setProgress",
     "args": [7, { "percent": 50 }],
