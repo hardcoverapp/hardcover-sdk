@@ -5,6 +5,7 @@
   "scripts": {
     "codegen": "node ../../scripts/case-operations.mjs --case camel --out .operations && node ../../scripts/validate-operations.mjs --dir .operations && node scripts/gen-shared.mjs && node scripts/gen-types.mjs",
     "build": "swift build",
-    "test": "swift test"
+    "test": "swift test",
+    "test:live": "node --env-file-if-exists=../../.env scripts/test-live.mjs"
   }
 }

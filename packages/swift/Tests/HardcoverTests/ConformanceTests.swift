@@ -48,7 +48,7 @@ final class FakeClock: @unchecked Sendable {
 }
 
 /// An error's fields (its own and inherited) as JSON, for comparing with `expect.fields`.
-private func reflect(_ value: Any) -> JSONValue {
+func reflect(_ value: Any) -> JSONValue {
     switch value {
     case let v as String: return .string(v)
     case let v as Bool: return .bool(v)

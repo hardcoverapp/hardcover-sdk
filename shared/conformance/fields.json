@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fields/concise-asks-for-the-concise-set",
+    "type": "Book",
+    "method": "books.get",
+    "args": [7],
+    "select": "concise",
+    "expect": { "operationName": "GetBook", "variables": { "id": 7 }, "fields": ["id", "slug", "title", "cached_image", "cached_contributors"] }
+  },
+  {
+    "id": "fields/named-fields-only",
+    "type": "Book",
+    "method": "books.get",
+    "args": [7],
+    "select": ["title", "description"],
+    "expect": { "operationName": "GetBook", "variables": { "id": 7 }, "fields": ["title", "description"] }
+  },
+  {
+    "id": "fields/named-fields-by-slug",
+    "type": "Book",
+    "method": "books.getBySlug",
+    "args": ["project-hail-mary"],
+    "select": ["title", "contributions"],
+    "expect": { "operationName": "GetBookBySlug", "variables": { "slug": "project-hail-mary" }, "fields": ["title", "contributions"] }
+  }
+]

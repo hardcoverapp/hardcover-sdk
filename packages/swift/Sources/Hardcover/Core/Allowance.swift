@@ -32,6 +32,9 @@ actor Allowance {
     /// Requests waiting for the first rate-limit headers (cold start).
     private var waitingForAnswer: [CheckedContinuation<Void, Never>] = []
 
+    /// How many are held like that (for tests).
+    var heldBack: Int { waitingForAnswer.count }
+
     /// 429s in a row, and how many of those were contention.
     private var consecutive429 = 0
     private var contended429 = 0

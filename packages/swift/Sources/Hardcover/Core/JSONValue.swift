@@ -43,6 +43,13 @@ public enum JSONValue: Sendable, Hashable, Codable {
         return nil
     }
 
+    static func int(_ value: Int) -> JSONValue { .number(Double(value)) }
+    static func ints(_ values: [Int]) -> JSONValue { .array(values.map(JSONValue.int)) }
+    static func strings(_ values: [String]) -> JSONValue { .array(values.map(JSONValue.string)) }
+
+    /// Nil for JSON null. Spelled out: a `nil` literal here would mean `.null`.
+    var nonNull: JSONValue? { self == .null ? Optional.none : .some(self) }
+
     public var stringValue: String? { if case .string(let s) = self { s } else { nil } }
     public var arrayValue: [JSONValue]? { if case .array(let a) = self { a } else { nil } }
     public var objectValue: [String: JSONValue]? { if case .object(let o) = self { o } else { nil } }

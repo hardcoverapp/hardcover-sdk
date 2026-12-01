@@ -1,0 +1,7 @@
+{
+  "$comment": "Field selection (Swift 0.1.0, TypeScript 0.2.x): which fields a record's reads can ask for, and the concise set. `fragment` names the shared fragment whose top-level fields are selectable; `concise` lists some of them by API name: what a list row needs to show the record and open it. Every SDK generates its field references from this file.",
+  "Book": {
+    "fragment": "BookDetail",
+    "concise": ["id", "slug", "title", "cached_image", "cached_contributors"]
+  }
+}

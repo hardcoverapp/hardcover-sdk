@@ -10,6 +10,7 @@ let package = Package(
     targets: [
         .target(name: "Hardcover"),
         .executableTarget(name: "QuickStart", dependencies: ["Hardcover"], path: "Examples/QuickStart"),
-        .testTarget(name: "HardcoverTests", dependencies: ["Hardcover"]),
+        .testTarget(name: "HardcoverTests", dependencies: ["Hardcover"], exclude: ["shapes.json"]),
+        .testTarget(name: "HardcoverLiveTests", dependencies: ["Hardcover"]),
     ]
 )

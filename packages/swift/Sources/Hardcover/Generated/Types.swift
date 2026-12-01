@@ -72,7 +72,7 @@ public struct BookDetail: Decodable, Sendable, Hashable {
     public let editionsCount: Int
     public let cachedTags: CachedTags
     public let cachedHeaderImage: CachedImage
-    public let ratingsDistribution: JSONValue
+    public let ratingsDistribution: RatingsDistribution
     public let contributions: [Contribution]
     public let bookSeries: [BookSeries]
 
@@ -1459,7 +1459,7 @@ public struct SimilarBookIdsQuery: Decodable, Sendable, Hashable {
 
     public struct BooksByPk: Decodable, Sendable, Hashable {
         public let id: Int
-        public let cachedSimilarBookIds: [Int]
+        public let cachedSimilarBookIds: [Int?]
         public let cachedSimilarBooksUpdatedAt: String?
     }
 }

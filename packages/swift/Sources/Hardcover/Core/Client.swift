@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Hardcover API client. Personal access token or OAuth access token only
-/// for now; OAuth sessions, batching and resources are not ported yet.
+/// for now; OAuth sessions, batching and most resources are not ported yet.
 public final class HardcoverClient: Sendable {
     public struct Options: Sendable {
         public var environment: HardcoverEnvironment = .prod
@@ -29,7 +29,7 @@ public final class HardcoverClient: Sendable {
     private let maxRetries: Int
     private let userAgent: String
     private let sdkUserAgent: String
-    private let allowance: Allowance
+    let allowance: Allowance
     private let sleep: @Sendable (Duration) async throws -> Void
 
     public init(token: String?, options: Options = Options()) throws {
@@ -50,6 +50,13 @@ public final class HardcoverClient: Sendable {
         self.userAgent = options.userAgent ?? sdkUserAgent
     }
 
+    // MARK: Resources
+
+    public var me: MeResource { MeResource(client: self) }
+    public var books: BooksResource { BooksResource(client: self) }
+
+    let meCache = MeCache()
+
     /// Rate-limit state from the most recent response that carried headers.
     public var rateLimit: RateLimitState? {
         get async { await allowance.state }
@@ -64,10 +71,14 @@ public final class HardcoverClient: Sendable {
     /// `try await client.request(TypedOperations.me).me.first?.username`.
     public func request<Result>(_ typed: TypedOperation<Result>, variables: [String: JSONValue] = [:]) async throws -> Result {
         let data = try await request(typed.operation, variables: variables)
+        return try decode(Result.self, from: data, operation: typed.operation)
+    }
+
+    func decode<Result: Decodable>(_ type: Result.Type, from data: JSONValue, operation: Operation) throws -> Result {
         do {
-            return try data.decode(Result.self)
+            return try data.decode(type)
         } catch {
-            throw HardcoverError("Couldn't decode \(typed.operation.name): \(error)", operationName: typed.operation.name, underlying: error)
+            throw HardcoverError("Couldn't decode \(operation.name): \(error)", operationName: operation.name, underlying: error)
         }
     }
 
