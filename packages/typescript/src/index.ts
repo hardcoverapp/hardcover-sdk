@@ -19,6 +19,7 @@ export { operations, type Operations } from "./operations.ts";
 export * from "./generated/enums.ts";
 export type * from "./generated/graphql.ts";
 export { localDate, type OccurredAt } from "./core/dates.ts";
+export type { Found } from "./resources/many.ts";
 export type { Page, PageOptions } from "./resources/page.ts";
 export { MeResource, type Me } from "./resources/me.ts";
 export {

@@ -24,13 +24,15 @@ export async function authorsInAList(hc: HardcoverClient, listId: number) {
   const list = await hc.lists.get(listId, { limit: 100 });
   if (!list) return;
 
-  const books = await hc.books.getMany(list.listBooks.map((entry) => entry.bookId));
+  const { items: books } = await hc.books.getMany(list.listBooks.map((entry) => entry.bookId));
 
   // A book's credits name its authors; getMany adds their details, such as a bio.
   const credits = books.flatMap((book) => book.cachedContributors.map((credit) => credit.author?.id));
   const authorIds = [...new Set(credits.filter((id) => id !== undefined))];
 
-  const authors = await hc.authors.getMany(authorIds);
+  const { items: authors, missing } = await hc.authors.getMany(authorIds);
+  if (missing.length) console.log("no longer on Hardcover:", missing);
+
   for (const author of authors) console.log(author.name, author.bio);
 }
 

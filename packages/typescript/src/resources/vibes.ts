@@ -188,7 +188,7 @@ export class VibesResource {
     const neverGenerated = !generatedAt || ids.length === 0;
     const editedSince = generatedAt !== null && Date.parse(generatedAt) < Date.parse(vibe.updatedAt);
 
-    const books = await this.client.books.getMany(ids.slice(offset, offset + limit));
+    const { items: books } = await this.client.books.getMany(ids.slice(offset, offset + limit));
 
     return {
       ...toPage(books, limit, offset),
