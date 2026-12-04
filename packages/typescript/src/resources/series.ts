@@ -2,6 +2,7 @@ import type { HardcoverClient } from "../core/client.ts";
 import type { WithJsonColumns } from "../core/json-columns.ts";
 import type { GetSeriesBooksQuery, SeriesDetailFragment } from "../generated/graphql.ts";
 import { operations } from "../operations.ts";
+import { manyById, type Found } from "./many.ts";
 import { capped, toPage, type Page, type PageOptions } from "./page.ts";
 
 /**
@@ -43,6 +44,15 @@ export class SeriesResource {
     const { series } = await this.client.request(operations.GetSeriesBySlug, { slug });
 
     return series[0] ?? null;
+  }
+
+  /**
+   * Series by id, in the order you passed them, and the ids with no series.
+   * A merged series comes back as it is, with `canonicalId`, as from `get`.
+   * One request per 100 ids. Scopes: `read:catalog`.
+   */
+  async getMany(ids: number[]): Promise<Found<Series>> {
+    return manyById("series", ids, async (ids) => (await this.client.request(operations.GetSeriesByIds, { ids })).series);
   }
 
   /**

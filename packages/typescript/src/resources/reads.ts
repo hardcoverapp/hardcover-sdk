@@ -82,7 +82,17 @@ function assertProgressInput(input: ProgressInput): void {
   if ("percent" in input) assertPercent(input.percent);
 }
 
-// Same math as the app: ceil(pct / 100 * total).
+/**
+ * The page or second a percent stands for, with the app's math. Under 100% it
+ * stops short of the last one: landing there would finish the read. Multiply
+ * before dividing, so 7% of 100 pages is page 7 and not 8 (0.07 * 100 is
+ * slightly over 7).
+ */
+function percentToPosition(percent: number, total: number): number {
+  const position = Math.ceil((percent * total) / 100);
+  return percent < 100 ? Math.min(position, total - 1) : position;
+}
+
 function progressFields(read: Read, input: ProgressInput): Record<string, number> {
   if ("pages" in input) return { progress_pages: input.pages };
   if ("seconds" in input) return { progress_seconds: input.seconds };
@@ -96,14 +106,16 @@ function progressFields(read: Read, input: ProgressInput): Record<string, number
       throw new RangeError("This read's audiobook edition has no length; pass seconds instead of percent");
     }
 
-    return { progress_seconds: Math.ceil((percent / 100) * edition.audioSeconds) };
+    return { progress_seconds: percentToPosition(percent, edition.audioSeconds), progress: percent };
   }
 
   if (!edition?.pages) {
     throw new RangeError("This read's edition has no page count; pass pages instead of percent");
   }
 
-  return { progress_pages: Math.ceil((percent / 100) * edition.pages) };
+  // The percent goes along with the page so the server can keep it as typed:
+  // on a short book, a 1% step can round to the same page.
+  return { progress_pages: percentToPosition(percent, edition.pages), progress: percent };
 }
 
 /**

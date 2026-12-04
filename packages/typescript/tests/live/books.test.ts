@@ -14,7 +14,9 @@ describeLive(`books (${target})`, () => {
 
     const trending = await client.books.trending({ limit: 3 });
     const ids = [bySlug!.id, ...trending.items.map((b) => b.id)].reverse();
-    expect((await client.books.getMany(ids)).map((b) => b.id)).toEqual(ids);
+    const found = await client.books.getMany([...ids, 2_000_000_000]);
+    expect(found.items.map((b) => b.id)).toEqual(ids);
+    expect(found.missing).toEqual([2_000_000_000]);
   });
 
   it("editions and findByIsbn find the same edition", async () => {

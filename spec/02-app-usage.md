@@ -90,8 +90,9 @@ The status ids are 1 Want to Read, 2 Currently Reading, 3 Read, 4 Paused,
   **edition's** `reading_format_id`.
 - Percent is a UI-only concept:
   - `pct = floor(value / total * 100)`
-  - `value = ceil(pct / 100 * total)`, where `total` is `edition.pages` or
-    `edition.audio_seconds`
+  - `value = ceil(pct * total / 100)`, where `total` is `edition.pages` or
+    `edition.audio_seconds`. Under 100% it's at most `total - 1`, so it never
+    finishes the book. Multiply first: `0.07 * 100` is slightly over 7.
 - The SDK exposes a `setProgress({ percent | pages | seconds })` helper with the
   same math, and throws if the edition has no total.
 

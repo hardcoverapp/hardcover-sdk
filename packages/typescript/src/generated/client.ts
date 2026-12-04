@@ -35,6 +35,7 @@ export const client = {
     "maxTopLevelFields": 5,
     "rowCaps": {
       "activities": 100,
+      "authors": 100,
       "book_series": 997,
       "books": 1000,
       "books_trending": 100,
@@ -46,12 +47,15 @@ export const client = {
       "prompt_books_summary": 100,
       "prompts": 100,
       "reading_journals": 100,
+      "series": 100,
       "user_book_reads": 1000,
       "vibes": 100
     }
   },
   "userAgent": {
-    "sdkFormat": "hardcover-sdk-{language}/{version}",
-    "withApp": "{app} {sdk}"
+    "sdkFormat": "hardcover-sdk-{language}/{version}"
+  },
+  "clientHeader": {
+    "name": "X-Hardcover-Client"
   }
 } as const;
