@@ -56,6 +56,14 @@ private func call(_ hc: HardcoverClient, _ method: String, _ args: [JSONValue]) 
         guard case .object(var page) = reflect(similar.page) else { return nil }
         page["updatedAt"] = similar.updatedAt.map(JSONValue.string) ?? .null
         return JSONValue.object(page)
+    case "books.growth":
+        let window = options["window"]?.stringValue.flatMap(BookGrowthWindow.init) ?? .week
+        let growth = try await hc.books.growth(window, limit: limit, offset: offset)
+        // The shared cases have the page, since and asOf side by side.
+        guard case .object(var page) = reflect(growth.page) else { return nil }
+        page["since"] = growth.since.map(JSONValue.string) ?? .null
+        page["asOf"] = growth.asOf.map(JSONValue.string) ?? .null
+        return JSONValue.object(page)
     case "me.get": return try await hc.me.get(refresh: options["refresh"] == .bool(true))
     case "me.id": return try await hc.me.id()
     case "me.forget": await hc.me.forget(); return nil

@@ -62,4 +62,19 @@ struct CatalogLiveTests {
         let authors = try await hc.authors.getMany(authorIds)
         #expect(Set(authors.items.map(\.id)).union(authors.missing) == Set(authorIds))
     }
+
+    @Test func growthPagesThroughTheRankingWithEachBookAttached() async throws {
+        let first = try await hc.books.growth(limit: 3)
+        let next = try await hc.books.growth(limit: 3, offset: 3)
+
+        // A dev database without snapshots has an empty ranking; the page is still well formed.
+        #expect(first.page.limit == 3)
+        if first.page.items.isEmpty { return }
+
+        #expect(first.asOf?.count == 10)
+        #expect(first.page.items.allSatisfy { $0.gained == $0.currentCount - $0.startCount })
+
+        let firstIds = Set(first.page.items.map(\.book.id))
+        #expect(next.page.items.allSatisfy { !firstIds.contains($0.book.id) })
+    }
 }

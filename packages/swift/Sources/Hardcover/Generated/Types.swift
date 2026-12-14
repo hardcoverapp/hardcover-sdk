@@ -435,6 +435,35 @@ public struct BlockUserMutation: Decodable, Sendable, Hashable {
     }
 }
 
+/// The data `BookGrowth` returns.
+public struct BookGrowthQuery: Decodable, Sendable, Hashable {
+    public let books_growth: BooksGrowth?
+
+    public struct BooksGrowth: Decodable, Sendable, Hashable {
+        public let since: String?
+        public let asOf: String?
+        public let error: String?
+        public let books: [Book?]?
+
+        public struct Book: Decodable, Sendable, Hashable {
+            public let gained: Int
+            public let startCount: Int
+            public let currentCount: Int
+            public let priorCount: Int?
+            public let startOn: String
+            public let percent: Double?
+            public let score: Double
+            public let history: [History?]?
+            public let book: BookSummary?
+
+            public struct History: Decodable, Sendable, Hashable {
+                public let date: String
+                public let count: Int
+            }
+        }
+    }
+}
+
 /// The data `ClearJournalForBook` returns.
 public struct ClearJournalForBookMutation: Decodable, Sendable, Hashable {
     public let delete_reading_journals_for_book: DeleteReadingJournalsForBook?
@@ -1620,6 +1649,7 @@ public enum TypedOperations {
     public static let addUserBookRead = TypedOperation<AddUserBookReadMutation>(Operations.addUserBookRead)
     public static let answerPrompt = TypedOperation<AnswerPromptMutation>(Operations.answerPrompt)
     public static let blockUser = TypedOperation<BlockUserMutation>(Operations.blockUser)
+    public static let bookGrowth = TypedOperation<BookGrowthQuery>(Operations.bookGrowth)
     public static let clearJournalForBook = TypedOperation<ClearJournalForBookMutation>(Operations.clearJournalForBook)
     public static let clearListPositions = TypedOperation<ClearListPositionsMutation>(Operations.clearListPositions)
     public static let countLibrary = TypedOperation<CountLibraryQuery>(Operations.countLibrary)

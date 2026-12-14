@@ -72,9 +72,14 @@ enum RateLimitHeaders {
         let nowSeconds = Int(now.timeIntervalSince1970)
         func resetIn(_ header: String) -> Int? { number(headers[header]).map { max(0, $0 - nowSeconds) } }
 
+        // The daily headers are left out when the app's requests don't count against a daily budget.
+        let daily = dailyLimit.map {
+            RateLimitState.Daily(limit: $0, remaining: number(headers["x-ratelimit-daily-remaining"]), resetSeconds: resetIn("x-ratelimit-daily-reset"))
+        }
+
         return RateLimitState(
             burst: .init(limit: limit, remaining: number(headers["x-ratelimit-remaining"]), resetSeconds: resetIn("x-ratelimit-reset")),
-            daily: .init(limit: dailyLimit, remaining: number(headers["x-ratelimit-daily-remaining"]), resetSeconds: resetIn("x-ratelimit-daily-reset"))
+            daily: daily
         )
     }
 

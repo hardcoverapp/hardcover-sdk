@@ -166,6 +166,47 @@ mutation BlockUser($userId: Int!, $type: String!) {
   }
 }
 """#)
+    public static let bookGrowth = Operation(name: "BookGrowth", kind: .query, document: #"""
+query BookGrowth($window: BookGrowthWindow = week, $limit: Int = 25, $offset: Int = 0) {
+  books_growth(window: $window, limit: $limit, offset: $offset) {
+    since
+    asOf: as_of
+    error
+    books {
+      gained
+      startCount: start_count
+      currentCount: current_count
+      priorCount: prior_count
+      startOn: start_on
+      percent
+      score
+      history {
+        date
+        count
+      }
+      book {
+        ...BookSummary
+      }
+    }
+  }
+}
+
+fragment BookSummary on books {
+  id
+  slug
+  title
+  subtitle
+  releaseYear: release_year
+  pages
+  audioSeconds: audio_seconds
+  rating
+  ratingsCount: ratings_count
+  usersCount: users_count
+  cachedImage: cached_image
+  cachedContributors: cached_contributors
+  cachedFeaturedSeries: cached_featured_series
+}
+"""#)
     public static let clearJournalForBook = Operation(name: "ClearJournalForBook", kind: .mutation, document: #"""
 mutation ClearJournalForBook($bookId: Int!) {
   delete_reading_journals_for_book(book_id: $bookId) {
@@ -3109,6 +3150,7 @@ fragment VibeSummary on vibes {
         "AddUserBookRead": addUserBookRead,
         "AnswerPrompt": answerPrompt,
         "BlockUser": blockUser,
+        "BookGrowth": bookGrowth,
         "ClearJournalForBook": clearJournalForBook,
         "ClearListPositions": clearListPositions,
         "CountLibrary": countLibrary,
