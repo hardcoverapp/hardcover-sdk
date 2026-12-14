@@ -15,8 +15,10 @@ directive @cached(
 
 type AuthorIdType {
   author: authors
+  dropped_fields: [String]
   errors: [String]
   id: Int
+  warnings: [String]
 }
 
 input AuthorInputType {
@@ -66,6 +68,7 @@ input BookDtoInput {
   isbn_10: String
   isbn_13: String
   language_id: Int
+  no_isbn: Boolean
   page_count: Int
   publisher_id: Int
   reading_format_id: Int
@@ -93,8 +96,40 @@ input BookDtoType {
   title: String
 }
 
+type BookGrowthEntryType {
+  book: books
+  book_id: Int!
+  current_count: Int!
+  gained: Int!
+  history: [BookGrowthHistoryPointType]
+  percent: Float
+  prior_count: Int
+  score: Float!
+  start_count: Int!
+  start_on: date!
+}
+
+type BookGrowthHistoryPointType {
+  count: Int!
+  date: date!
+}
+
+type BookGrowthType {
+  as_of: date
+  books: [BookGrowthEntryType]
+  error: String
+  since: date
+}
+
+enum BookGrowthWindow {
+  month
+  week
+  year
+}
+
 type BookIdType {
   book: books
+  dropped_fields: [String]
   errors: [String]
   id: Int
   warnings: [String]
@@ -167,8 +202,10 @@ input CharacterDtoInput {
 
 type CharacterIdType {
   character: characters
+  dropped_fields: [String]
   errors: [String]
   id: Int
+  warnings: [String]
 }
 
 input CharacterInput {
@@ -276,6 +313,7 @@ input DynamicSignalInput {
 
 type EditionIdType {
   created: Boolean
+  dropped_fields: [String]
   edition: editions
   errors: [String]
   id: Int
@@ -595,14 +633,17 @@ type PromptIdType {
 }
 
 type PublisherIdType {
+  dropped_fields: [String]
   errors: [String]
   id: Int
   publisher: publishers
+  warnings: [String]
 }
 
 input PublisherInputType {
   canonical_id: Int
   curation_status: String
+  description: String
   locked: Boolean
   name: String
   parent_id: Int
@@ -671,9 +712,11 @@ type SearchOutput {
 }
 
 type SeriesIdType {
+  dropped_fields: [String]
   errors: [String]
   id: Int
   series: series
+  warnings: [String]
 }
 
 input SeriesIdentifiersInput {
@@ -918,6 +961,10 @@ type UserSettingsIdType {
 input UserSettingsInput {
   new_release_language_ids: [Int!]
   new_release_reading_format_ids: [Int!]
+  pricing_country_code: String
+  pricing_currency: String
+  pricing_reading_format_ids: [Int!]
+  pricing_store_ids: [Int!]
 }
 
 type ValidateReceiptType {
@@ -7175,6 +7222,7 @@ type editions {
   ): list_books_aggregate!
   lists_count: Int!
   locked: Boolean!
+  no_isbn: Boolean!
   normalized_at: timestamp
   object_type: String!
   original_book_id: Int
@@ -7286,6 +7334,7 @@ input editions_bool_exp {
   list_books_aggregate: list_books_aggregate_bool_exp
   lists_count: Int_comparison_exp
   locked: Boolean_comparison_exp
+  no_isbn: Boolean_comparison_exp
   normalized_at: timestamp_comparison_exp
   object_type: String_comparison_exp
   original_book_id: Int_comparison_exp
@@ -7426,6 +7475,7 @@ input editions_order_by {
   list_books_aggregate: list_books_aggregate_order_by
   lists_count: order_by
   locked: order_by
+  no_isbn: order_by
   normalized_at: order_by
   object_type: order_by
   original_book_id: order_by
@@ -7527,6 +7577,9 @@ enum editions_select_column {
 
   """column name"""
   locked
+
+  """column name"""
+  no_isbn
 
   """column name"""
   normalized_at
@@ -7699,6 +7752,7 @@ input editions_stream_cursor_value_input {
   language_id: Int
   lists_count: Int
   locked: Boolean
+  no_isbn: Boolean
   normalized_at: timestamp
   object_type: String
   original_book_id: Int
@@ -10603,6 +10657,7 @@ type images {
     """JSON select path"""
     path: String
   ): jsonb
+  frame_count: Int!
   height: Int
   id: bigint!
   imageable_id: Int
@@ -10633,6 +10688,7 @@ input images_aggregate_order_by {
 order by avg() on columns of table "images"
 """
 input images_avg_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10649,6 +10705,7 @@ input images_bool_exp {
   _or: [images_bool_exp!]
   color: String_comparison_exp
   colors: jsonb_comparison_exp
+  frame_count: Int_comparison_exp
   height: Int_comparison_exp
   id: bigint_comparison_exp
   imageable_id: Int_comparison_exp
@@ -10663,6 +10720,7 @@ order by max() on columns of table "images"
 """
 input images_max_order_by {
   color: order_by
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10677,6 +10735,7 @@ order by min() on columns of table "images"
 """
 input images_min_order_by {
   color: order_by
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10690,6 +10749,7 @@ input images_min_order_by {
 input images_order_by {
   color: order_by
   colors: order_by
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10708,6 +10768,9 @@ enum images_select_column {
 
   """column name"""
   colors
+
+  """column name"""
+  frame_count
 
   """column name"""
   height
@@ -10735,6 +10798,7 @@ enum images_select_column {
 order by stddev() on columns of table "images"
 """
 input images_stddev_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10746,6 +10810,7 @@ input images_stddev_order_by {
 order by stddev_pop() on columns of table "images"
 """
 input images_stddev_pop_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10757,6 +10822,7 @@ input images_stddev_pop_order_by {
 order by stddev_samp() on columns of table "images"
 """
 input images_stddev_samp_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10779,6 +10845,7 @@ input images_stream_cursor_input {
 input images_stream_cursor_value_input {
   color: String
   colors: jsonb
+  frame_count: Int
   height: Int
   id: bigint
   imageable_id: Int
@@ -10792,6 +10859,7 @@ input images_stream_cursor_value_input {
 order by sum() on columns of table "images"
 """
 input images_sum_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10803,6 +10871,7 @@ input images_sum_order_by {
 order by var_pop() on columns of table "images"
 """
 input images_var_pop_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10814,6 +10883,7 @@ input images_var_pop_order_by {
 order by var_samp() on columns of table "images"
 """
 input images_var_samp_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -10825,6 +10895,7 @@ input images_var_samp_order_by {
 order by variance() on columns of table "images"
 """
 input images_variance_order_by {
+  frame_count: order_by
   height: order_by
   id: order_by
   imageable_id: order_by
@@ -15676,6 +15747,7 @@ columns and relationships of "publishers"
 type publishers {
   canonical_id: Int
   created_at: timestamp!
+  description: String
 
   """An array relationship"""
   editions(
@@ -15718,6 +15790,7 @@ input publishers_bool_exp {
   _or: [publishers_bool_exp!]
   canonical_id: Int_comparison_exp
   created_at: timestamp_comparison_exp
+  description: String_comparison_exp
   editions: editions_bool_exp
   editions_count: Int_comparison_exp
   id: bigint_comparison_exp
@@ -15736,6 +15809,7 @@ input publishers_bool_exp {
 input publishers_order_by {
   canonical_id: order_by
   created_at: order_by
+  description: order_by
   editions_aggregate: editions_aggregate_order_by
   editions_count: order_by
   id: order_by
@@ -15759,6 +15833,9 @@ enum publishers_select_column {
 
   """column name"""
   created_at
+
+  """column name"""
+  description
 
   """column name"""
   editions_count
@@ -15806,6 +15883,7 @@ input publishers_stream_cursor_input {
 input publishers_stream_cursor_value_input {
   canonical_id: Int
   created_at: timestamp
+  description: String
   editions_count: Int
   id: bigint
   locked: Boolean
@@ -16056,6 +16134,9 @@ type query_root {
 
   """fetch data from the table: "books" using primary key columns"""
   books_by_pk(id: Int!): books
+
+  """books_growth"""
+  books_growth(limit: Int, offset: Int, window: BookGrowthWindow): BookGrowthType
 
   """books_trending (from/to are deprecated)"""
   books_trending(duration: TrendingDuration, from: date, limit: Int, offset: Int, to: date): TrendingBookType
@@ -24557,10 +24638,10 @@ type user_flags {
   user_id: Int!
 
   """An object relationship"""
-  user_reported: users!
+  user_reported: users
 
   """An object relationship"""
-  user_submitted: users!
+  user_submitted: users
 }
 
 """
@@ -24949,6 +25030,10 @@ type user_settings {
   id: bigint!
   new_release_language_ids: [Int!]!
   new_release_reading_format_ids: [Int!]!
+  pricing_country_code: String
+  pricing_currency: String
+  pricing_reading_format_ids: [Int!]!
+  pricing_store_ids: [Int!]
   shelf_showdown(
     """JSON select path"""
     path: String
@@ -24972,6 +25057,10 @@ input user_settings_bool_exp {
   id: bigint_comparison_exp
   new_release_language_ids: Int_array_comparison_exp
   new_release_reading_format_ids: Int_array_comparison_exp
+  pricing_country_code: String_comparison_exp
+  pricing_currency: String_comparison_exp
+  pricing_reading_format_ids: Int_array_comparison_exp
+  pricing_store_ids: Int_array_comparison_exp
   shelf_showdown: jsonb_comparison_exp
   updated_at: timestamp_comparison_exp
   user: users_bool_exp
@@ -24985,6 +25074,10 @@ input user_settings_order_by {
   id: order_by
   new_release_language_ids: order_by
   new_release_reading_format_ids: order_by
+  pricing_country_code: order_by
+  pricing_currency: order_by
+  pricing_reading_format_ids: order_by
+  pricing_store_ids: order_by
   shelf_showdown: order_by
   updated_at: order_by
   user: users_order_by
@@ -25009,6 +25102,18 @@ enum user_settings_select_column {
 
   """column name"""
   new_release_reading_format_ids
+
+  """column name"""
+  pricing_country_code
+
+  """column name"""
+  pricing_currency
+
+  """column name"""
+  pricing_reading_format_ids
+
+  """column name"""
+  pricing_store_ids
 
   """column name"""
   shelf_showdown
@@ -25038,6 +25143,10 @@ input user_settings_stream_cursor_value_input {
   id: bigint
   new_release_language_ids: [Int!]
   new_release_reading_format_ids: [Int!]
+  pricing_country_code: String
+  pricing_currency: String
+  pricing_reading_format_ids: [Int!]
+  pricing_store_ids: [Int!]
   shelf_showdown: jsonb
   updated_at: timestamp
   user_id: Int

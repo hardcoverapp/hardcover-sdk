@@ -9,6 +9,8 @@ import type {
   FindBookMappingsQuery,
   GetFriendsForBookQuery,
   FindEditionsByIsbnQuery,
+  BookGrowthQuery,
+  BookGrowthWindow,
   TrendingDuration,
 } from "../generated/graphql.ts";
 import { operations } from "../operations.ts";
@@ -55,6 +57,28 @@ export interface SimilarBooks extends Page<BookSummary> {
 export interface TrendingOptions extends PageOptions {
   /** The window readers are counted over. Defaults to "month". */
   duration?: TrendingDuration;
+}
+
+export interface GrowthOptions extends PageOptions {
+  /** The rolling window readers are counted over. Defaults to "week". */
+  window?: BookGrowthWindow;
+}
+
+type GrowthEntry = NonNullable<NonNullable<NonNullable<BookGrowthQuery["books_growth"]>["books"]>[number]>;
+
+/** A fast-growing book, with its reader counts over the window. */
+export type GrowingBook = Omit<GrowthEntry, "book" | "history"> & {
+  book: BookSummary;
+  /** Readers on each snapshot day in the window, oldest first. Days without a snapshot are left out. */
+  history: { date: string; count: number }[];
+};
+
+/** A page of fast-growing books, with the days the window actually covers. */
+export interface BookGrowthPage extends Page<GrowingBook> {
+  /** The window's first day (`YYYY-MM-DD`), or null before there is any data. */
+  since: string | null;
+  /** The snapshot day the ranking was computed from. */
+  asOf: string | null;
 }
 
 /** Catalog reads. */
@@ -203,5 +227,32 @@ export class BooksResource {
     // hasMore follows the id page, even if a few of those books no longer exist.
     // (No `await` inside the spread: React Native's Babel transform mishandles it.)
     return { ...toPage(books, limit, offset), hasMore: ids.length === limit };
+  }
+
+  /**
+   * The fastest growing books over a rolling window, ranked by the server:
+   * readers gained, smoothed so a tiny book can't top the list on a few
+   * readers. One request; each entry carries its book.
+   *
+   * `since` and `asOf` are the days the ranking covers. While the server has
+   * less history than the window, a longer window starts from its oldest
+   * snapshot, so it can match a shorter one. `limit` is capped at the API's
+   * 100; page on with `offset`. Scopes: `read:catalog`.
+   */
+  async growth({ window = "week", limit: requested = DEFAULT_LIMIT, offset = 0 }: GrowthOptions = {}): Promise<BookGrowthPage> {
+    const limit = capped("books_growth", requested);
+
+    const { books_growth } = await this.client.request(operations.BookGrowth, { window, limit, offset });
+    const ranking = required(books_growth, "books_growth", "result");
+    const entries = nonNull(ranking.books);
+
+    // An entry whose book can't be read (removed since the ranking was cached) is skipped.
+    const items: GrowingBook[] = [];
+    for (const { book, history, ...counts } of entries) {
+      if (book) items.push({ ...counts, book, history: nonNull(history) });
+    }
+
+    // hasMore follows the ranking page, like trending.
+    return { ...toPage(items, limit, offset), hasMore: entries.length === limit, since: ranking.since, asOf: ranking.asOf };
   }
 }

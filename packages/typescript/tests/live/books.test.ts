@@ -32,4 +32,19 @@ describeLive(`books (${target})`, () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items[0]?.title).toBeTruthy();
   });
+
+  it("growth pages through the ranking with each book attached", async () => {
+    const first = await client.books.growth({ limit: 3 });
+    const next = await client.books.growth({ limit: 3, offset: 3 });
+
+    // A dev database without snapshots has an empty ranking; the page is still well formed.
+    expect(first.limit).toBe(3);
+    if (first.items.length === 0) return;
+
+    expect(first.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(first.items.every((g) => g.book.title && g.gained === g.currentCount - g.startCount)).toBe(true);
+
+    const firstIds = first.items.map((g) => g.book.id);
+    expect(next.items.some((g) => firstIds.includes(g.book.id))).toBe(false);
+  });
 });

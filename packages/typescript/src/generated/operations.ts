@@ -45,6 +45,12 @@ export const operations = {
    */
   BlockUser: documents.BlockUserDocument,
   /**
+   * Query `BookGrowth` on `books_growth`.
+   *
+   * Scopes: one of `read:catalog`, `read:catalog:data`, `read:catalog:search`.
+   */
+  BookGrowth: documents.BookGrowthDocument,
+  /**
    * Mutation `ClearJournalForBook` on `delete_reading_journals_for_book`.
    *
    * Scopes: `write:library`.

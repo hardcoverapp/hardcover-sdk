@@ -159,6 +159,14 @@
     ],
     "write": []
   },
+  "books_growth": {
+    "read": [
+      "read:catalog",
+      "read:catalog:data",
+      "read:catalog:search"
+    ],
+    "write": []
+  },
   "books_trending": {
     "read": [
       "read:catalog",

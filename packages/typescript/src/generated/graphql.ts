@@ -9,6 +9,11 @@ export type BasicTag = {
   tag: string;
 };
 
+export type BookGrowthWindow =
+  | 'month'
+  | 'week'
+  | 'year';
+
 /** Boolean expression to compare columns of type "Boolean". All fields are combined with logical 'AND'. */
 export type Boolean_Comparison_Exp = {
   _eq?: boolean | null | undefined;
@@ -2771,6 +2776,7 @@ export type Editions_Bool_Exp = {
   list_books_aggregate?: List_Books_Aggregate_Bool_Exp | null | undefined;
   lists_count?: Int_Comparison_Exp | null | undefined;
   locked?: Boolean_Comparison_Exp | null | undefined;
+  no_isbn?: Boolean_Comparison_Exp | null | undefined;
   normalized_at?: Timestamp_Comparison_Exp | null | undefined;
   object_type?: String_Comparison_Exp | null | undefined;
   original_book_id?: Int_Comparison_Exp | null | undefined;
@@ -2907,6 +2913,7 @@ export type Editions_Order_By = {
   list_books_aggregate?: List_Books_Aggregate_Order_By | null | undefined;
   lists_count?: Order_By | null | undefined;
   locked?: Order_By | null | undefined;
+  no_isbn?: Order_By | null | undefined;
   normalized_at?: Order_By | null | undefined;
   object_type?: Order_By | null | undefined;
   original_book_id?: Order_By | null | undefined;
@@ -3719,6 +3726,7 @@ export type Images_Aggregate_Order_By = {
 
 /** order by avg() on columns of table "images" */
 export type Images_Avg_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3733,6 +3741,7 @@ export type Images_Bool_Exp = {
   _or?: Array<Images_Bool_Exp> | null | undefined;
   color?: String_Comparison_Exp | null | undefined;
   colors?: Jsonb_Comparison_Exp | null | undefined;
+  frame_count?: Int_Comparison_Exp | null | undefined;
   height?: Int_Comparison_Exp | null | undefined;
   id?: Bigint_Comparison_Exp | null | undefined;
   imageable_id?: Int_Comparison_Exp | null | undefined;
@@ -3745,6 +3754,7 @@ export type Images_Bool_Exp = {
 /** order by max() on columns of table "images" */
 export type Images_Max_Order_By = {
   color?: Order_By | null | undefined;
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3757,6 +3767,7 @@ export type Images_Max_Order_By = {
 /** order by min() on columns of table "images" */
 export type Images_Min_Order_By = {
   color?: Order_By | null | undefined;
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3770,6 +3781,7 @@ export type Images_Min_Order_By = {
 export type Images_Order_By = {
   color?: Order_By | null | undefined;
   colors?: Order_By | null | undefined;
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3781,6 +3793,7 @@ export type Images_Order_By = {
 
 /** order by stddev() on columns of table "images" */
 export type Images_Stddev_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3790,6 +3803,7 @@ export type Images_Stddev_Order_By = {
 
 /** order by stddev_pop() on columns of table "images" */
 export type Images_Stddev_Pop_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3799,6 +3813,7 @@ export type Images_Stddev_Pop_Order_By = {
 
 /** order by stddev_samp() on columns of table "images" */
 export type Images_Stddev_Samp_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3808,6 +3823,7 @@ export type Images_Stddev_Samp_Order_By = {
 
 /** order by sum() on columns of table "images" */
 export type Images_Sum_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3817,6 +3833,7 @@ export type Images_Sum_Order_By = {
 
 /** order by var_pop() on columns of table "images" */
 export type Images_Var_Pop_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3826,6 +3843,7 @@ export type Images_Var_Pop_Order_By = {
 
 /** order by var_samp() on columns of table "images" */
 export type Images_Var_Samp_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -3835,6 +3853,7 @@ export type Images_Var_Samp_Order_By = {
 
 /** order by variance() on columns of table "images" */
 export type Images_Variance_Order_By = {
+  frame_count?: Order_By | null | undefined;
   height?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
   imageable_id?: Order_By | null | undefined;
@@ -5237,6 +5256,7 @@ export type Publishers_Bool_Exp = {
   _or?: Array<Publishers_Bool_Exp> | null | undefined;
   canonical_id?: Int_Comparison_Exp | null | undefined;
   created_at?: Timestamp_Comparison_Exp | null | undefined;
+  description?: String_Comparison_Exp | null | undefined;
   editions?: Editions_Bool_Exp | null | undefined;
   editions_count?: Int_Comparison_Exp | null | undefined;
   id?: Bigint_Comparison_Exp | null | undefined;
@@ -5255,6 +5275,7 @@ export type Publishers_Bool_Exp = {
 export type Publishers_Order_By = {
   canonical_id?: Order_By | null | undefined;
   created_at?: Order_By | null | undefined;
+  description?: Order_By | null | undefined;
   editions_aggregate?: Editions_Aggregate_Order_By | null | undefined;
   editions_count?: Order_By | null | undefined;
   id?: Order_By | null | undefined;
@@ -6974,6 +6995,10 @@ export type User_Settings_Bool_Exp = {
   id?: Bigint_Comparison_Exp | null | undefined;
   new_release_language_ids?: Int_Array_Comparison_Exp | null | undefined;
   new_release_reading_format_ids?: Int_Array_Comparison_Exp | null | undefined;
+  pricing_country_code?: String_Comparison_Exp | null | undefined;
+  pricing_currency?: String_Comparison_Exp | null | undefined;
+  pricing_reading_format_ids?: Int_Array_Comparison_Exp | null | undefined;
+  pricing_store_ids?: Int_Array_Comparison_Exp | null | undefined;
   shelf_showdown?: Jsonb_Comparison_Exp | null | undefined;
   updated_at?: Timestamp_Comparison_Exp | null | undefined;
   user?: Users_Bool_Exp | null | undefined;
@@ -6987,6 +7012,10 @@ export type User_Settings_Order_By = {
   id?: Order_By | null | undefined;
   new_release_language_ids?: Order_By | null | undefined;
   new_release_reading_format_ids?: Order_By | null | undefined;
+  pricing_country_code?: Order_By | null | undefined;
+  pricing_currency?: Order_By | null | undefined;
+  pricing_reading_format_ids?: Order_By | null | undefined;
+  pricing_store_ids?: Order_By | null | undefined;
   shelf_showdown?: Order_By | null | undefined;
   updated_at?: Order_By | null | undefined;
   user?: Users_Order_By | null | undefined;
@@ -7915,6 +7944,15 @@ export type TrendingBookIdsQueryVariables = Exact<{
 
 
 export type TrendingBookIdsQuery = { books_trending: { ids: Array<number | null> | null, error: string | null } | null };
+
+export type BookGrowthQueryVariables = Exact<{
+  window?: BookGrowthWindow | null | undefined;
+  limit?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type BookGrowthQuery = { books_growth: { since: string | null, error: string | null, asOf: string | null, books: Array<{ gained: number, percent: number | null, score: number, startCount: number, currentCount: number, priorCount: number | null, startOn: string, history: Array<{ date: string, count: number } | null> | null, book: { id: number, slug: string | null, title: string | null, subtitle: string | null, pages: number | null, rating: number | null, releaseYear: number | null, audioSeconds: number | null, ratingsCount: number, usersCount: number, cachedImage: unknown, cachedContributors: unknown, cachedFeaturedSeries: unknown } | null } | null> | null } | null };
 
 export type SimilarBookIdsQueryVariables = Exact<{
   id: number;
@@ -10015,6 +10053,45 @@ export const TrendingBookIdsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<TrendingBookIdsQuery, TrendingBookIdsQueryVariables>;
+export const BookGrowthDocument = new TypedDocumentString(`
+    query BookGrowth($window: BookGrowthWindow = week, $limit: Int = 25, $offset: Int = 0) {
+  books_growth(window: $window, limit: $limit, offset: $offset) {
+    since
+    asOf: as_of
+    error
+    books {
+      gained
+      startCount: start_count
+      currentCount: current_count
+      priorCount: prior_count
+      startOn: start_on
+      percent
+      score
+      history {
+        date
+        count
+      }
+      book {
+        ...BookSummary
+      }
+    }
+  }
+}
+    fragment BookSummary on books {
+  id
+  slug
+  title
+  subtitle
+  releaseYear: release_year
+  pages
+  audioSeconds: audio_seconds
+  rating
+  ratingsCount: ratings_count
+  usersCount: users_count
+  cachedImage: cached_image
+  cachedContributors: cached_contributors
+  cachedFeaturedSeries: cached_featured_series
+}`) as unknown as TypedDocumentString<BookGrowthQuery, BookGrowthQueryVariables>;
 export const SimilarBookIdsDocument = new TypedDocumentString(`
     query SimilarBookIds($id: Int!) {
   books_by_pk(id: $id) {
