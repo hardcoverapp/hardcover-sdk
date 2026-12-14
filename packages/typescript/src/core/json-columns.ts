@@ -1,168 +1,21 @@
 // Types for JSON columns the schema only knows as `jsonb` (spec/03, Types for
-// JSON columns).
-//
-// The shapes are observed from the API, not guaranteed:
-// - keys stay as stored, except a few snake_case ones (listed at the end of
-//   this file) that also come back in camelCase, the stored key deprecated,
-// - an empty column arrives as `{}`, not `null`,
-// - the server can add or drop keys at any time.
-//
-// That's why every field is optional.
+// JSON columns). The types themselves are generated from
+// shared/json-shapes.json into generated/json-shapes.ts; this file applies them
+// to results and adds the camelCase copies of the few snake_case keys.
 
-/** A cover, author photo or avatar. `{}` when there's no image. */
-export interface CachedImage {
-  id?: number;
-  url?: string;
-  width?: number;
-  height?: number;
+import { storedKeys, type JsonColumns } from "../generated/json-shapes.ts";
 
-  /** Dominant color as a hex string, e.g. "#ddd8d7". */
-  color?: string;
-
-  /** The dominant color's name, e.g. "Silver". */
-  colorName?: string;
-  /** @deprecated Use `colorName`. Removed in a future release. */
-  color_name?: string;
-}
-
-/** The person behind a credit. */
-export interface CachedAuthor {
-  id?: number;
-  slug?: string;
-  name?: string;
-  image?: CachedImage;
-}
-
-/** One credited person on a book or edition. */
-export interface CachedContributor {
-  author?: CachedAuthor;
-
-  /** "Author", "Narrator", "Illustrator", … */
-  contribution?: string | null;
-
-  /** The credit the site shows first. */
-  primary?: boolean;
-
-  // The role behind `contribution`, with its description.
-  contributorRoleId?: number | null;
-  contributorRoleName?: string | null;
-  contributorRoleBlurb?: string | null;
-
-  // An optional narrower role, e.g. a kind of translator.
-  contributorSpecializationId?: number | null;
-  contributorSpecializationName?: string | null;
-  contributorSpecializationBlurb?: string | null;
-
-  /** @deprecated Use `contributorRoleId`. Removed in a future release. */
-  contributor_role_id?: number | null;
-  /** @deprecated Use `contributorRoleName`. Removed in a future release. */
-  contributor_role_name?: string | null;
-  /** @deprecated Use `contributorRoleBlurb`. Removed in a future release. */
-  contributor_role_blurb?: string | null;
-  /** @deprecated Use `contributorSpecializationId`. Removed in a future release. */
-  contributor_specialization_id?: number | null;
-  /** @deprecated Use `contributorSpecializationName`. Removed in a future release. */
-  contributor_specialization_name?: string | null;
-  /** @deprecated Use `contributorSpecializationBlurb`. Removed in a future release. */
-  contributor_specialization_blurb?: string | null;
-}
-
-/** A tag with how many readers applied it. Unlike the others, these keys are stored in camelCase. */
-export interface CachedTag {
-  tag?: string;
-  tagSlug?: string;
-  category?: string;
-  categorySlug?: string;
-  count?: number;
-  spoilerRatio?: number;
-}
-
-/** Tags grouped by category: "Genre", "Mood", "Tag", "Content Warning", … */
-export type CachedTags = {
-  [category: string]: CachedTag[] | undefined;
-};
-
-/** One of a reader's most-read genres, counted from the books they've read. */
-export interface CachedGenre {
-  tag?: string;
-  tagSlug?: string;
-
-  /** How many of the reader's read books have this genre. */
-  count?: number;
-}
-
-/** A series, as the featured-series column describes it. */
-export interface CachedSeries {
-  id?: number;
-  name?: string;
-  slug?: string;
-  booksCount?: number;
-
-  /** Books in the main numbered run, leaving out novellas and extras. */
-  primaryBooksCount?: number | null;
-  /** @deprecated Use `booksCount`. Removed in a future release. */
-  books_count?: number;
-  /** @deprecated Use `primaryBooksCount`. Removed in a future release. */
-  primary_books_count?: number | null;
-}
-
-/** The series the site features for a book, e.g. "Red Rising Saga" #1. `{}` when it has none. */
-export interface CachedFeaturedSeries {
-  id?: number;
-  series?: CachedSeries;
-
-  /** The book's number in the series. */
-  position?: number | null;
-
-  /** The position as written, e.g. "1" or "1-3". */
-  details?: string | null;
-
-  featured?: boolean;
-  collection?: boolean;
-  unreleased?: boolean;
-}
-
-/**
- * How many ratings a book has at one star value (half stars included). The
- * site writes both fields for every entry, and only for star values someone
- * gave, so a histogram fills in the missing steps with zero.
- */
-export interface RatingCount {
-  rating: number;
-  count: number;
-}
-
-/**
- * Which type each JSON column gets, by field name. The names are the same on
- * every table that has them (books, editions, authors, users, vibes).
- */
-interface JsonColumns {
-  cachedImage: CachedImage;
-  cachedContributors: CachedContributor[];
-  cachedTags: CachedTags;
-  cachedFeaturedSeries: CachedFeaturedSeries;
-
-  /** A book's wide banner image. `{}` when it has none, which is most books. */
-  cachedHeaderImage: CachedImage;
-
-  /** A book's ratings per star value, lowest first, for a histogram. `[]` when it has none. */
-  ratingsDistribution: RatingCount[];
-
-  /**
-   * Up to 100 ids from Hardcover's recommendations, most similar first. `[]`
-   * until the site has built the list (see `books.similar`).
-   */
-  cachedSimilarBookIds: number[];
-
-  /** A user's profile banner. */
-  cachedCover: CachedImage;
-
-  /** A user's most-read genres. */
-  cachedGenres: CachedGenre[];
-
-  /** A vibe's matching books, best match first. */
-  cachedBookIds: number[];
-}
+export type {
+  CachedAuthor,
+  CachedContributor,
+  CachedFeaturedSeries,
+  CachedGenre,
+  CachedImage,
+  CachedSeries,
+  CachedTag,
+  CachedTags,
+  RatingCount,
+} from "../generated/json-shapes.ts";
 
 // Codegen can only map the `jsonb` scalar as a whole (to `unknown`), so the
 // per-field types are applied on top of its output here.
@@ -189,22 +42,14 @@ type TypedField<Field, Value> = Field extends keyof JsonColumns
   : WithJsonColumns<Value>;
 
 // Idiomatic keys (spec/03, Casing). A few JSON column types store snake_case
-// keys. The SDK adds a camelCase copy of each, mapped explicitly per type, and
-// keeps the stored key as a deprecated alias until a later release removes it.
-// Every other key, and every other column, is left exactly as stored.
+// keys. The SDK adds a camelCase copy of each, mapped per type in
+// shared/json-shapes.json (`stored`), and keeps the stored key as a deprecated
+// alias until a later release removes it. Every other key, and every other
+// column, is left exactly as stored.
 
-const imageKeys = { color_name: "colorName" };
-
-const contributorKeys = {
-  contributor_role_id: "contributorRoleId",
-  contributor_role_name: "contributorRoleName",
-  contributor_role_blurb: "contributorRoleBlurb",
-  contributor_specialization_id: "contributorSpecializationId",
-  contributor_specialization_name: "contributorSpecializationName",
-  contributor_specialization_blurb: "contributorSpecializationBlurb",
-};
-
-const seriesKeys = { books_count: "booksCount", primary_books_count: "primaryBooksCount" };
+const imageKeys = storedKeys.CachedImage;
+const contributorKeys = storedKeys.CachedContributor;
+const seriesKeys = storedKeys.CachedSeries;
 
 type Json = Record<string, unknown>;
 

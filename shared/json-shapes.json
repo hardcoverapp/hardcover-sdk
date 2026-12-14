@@ -1,0 +1,309 @@
+{
+  "$comment": "Shapes for JSON the schema can't type: the jsonb `cached_*` columns and search hits (spec/03, Types for JSON columns). Each SDK generates its types from this file, so none keeps a hand-written copy. The shapes are observed from the API, not guaranteed: every field is optional unless `required`. Field names are the SDKs' camelCase names. `stored` is the key the API sends when it differs (a few column keys are stored in snake_case). A field is a type expression, or an object with `type` plus optional `doc`, `required`, `nullable` (may be null) and `stored`. Type expressions: int, float, string, boolean, a type name from `types`, `X[]` for a list, or `object` / `object[]` with inline `fields`.",
+
+  "groups": {
+    "columns": {
+      "$comment": "jsonb columns on books, editions, authors, users and vibes. A field with `stored` also keeps the stored key, deprecated, where the SDK can (TS adds a camelCase copy and keeps the stored key as an alias). An empty column arrives as {}, not null.",
+      "header": "Types for JSON columns the schema only knows as `jsonb` (spec/03, Types for JSON columns). The shapes are observed from the API, not guaranteed: an empty column arrives as `{}`, not `null`, and the server can add or drop keys at any time. That's why every field is optional."
+    },
+    "search": {
+      "$comment": "Hits from the search index (observed 2026-09-28, plus the docs' Searching guide). The index sends snake_case keys and string ids; SDKs convert every key to camelCase (spec/03 Casing) and ids to numbers, so no field here needs `stored`.",
+      "header": "Search hit shapes, observed from the search index (2026-09-28) and the docs' Searching guide. The index doesn't guarantee fields, so only `id` and the display name are required. Keys are camelCase; the SDK converts them from the index's snake_case (spec/03 Casing)."
+    }
+  },
+
+  "types": {
+    "CachedImage": {
+      "group": "columns",
+      "doc": "A cover, author photo or avatar. `{}` when there's no image.",
+      "fields": {
+        "id": "int",
+        "url": "string",
+        "width": "int",
+        "height": "int",
+        "color": { "type": "string", "doc": "Dominant color as a hex string, e.g. \"#ddd8d7\"." },
+        "colorName": { "type": "string", "stored": "color_name", "doc": "The dominant color's name, e.g. \"Silver\"." }
+      }
+    },
+    "CachedAuthor": {
+      "group": "columns",
+      "doc": "The person behind a credit.",
+      "fields": {
+        "id": "int",
+        "slug": "string",
+        "name": "string",
+        "image": "CachedImage"
+      }
+    },
+    "CachedContributor": {
+      "group": "columns",
+      "doc": "One credited person on a book or edition.",
+      "fields": {
+        "author": "CachedAuthor",
+        "contribution": { "type": "string", "nullable": true, "doc": "\"Author\", \"Narrator\", \"Illustrator\", …" },
+        "primary": { "type": "boolean", "doc": "The credit the site shows first." },
+        "contributorRoleId": { "type": "int", "nullable": true, "stored": "contributor_role_id", "doc": "The role behind `contribution`." },
+        "contributorRoleName": { "type": "string", "nullable": true, "stored": "contributor_role_name" },
+        "contributorRoleBlurb": { "type": "string", "nullable": true, "stored": "contributor_role_blurb", "doc": "The role's description." },
+        "contributorSpecializationId": { "type": "int", "nullable": true, "stored": "contributor_specialization_id", "doc": "An optional narrower role, e.g. a kind of translator." },
+        "contributorSpecializationName": { "type": "string", "nullable": true, "stored": "contributor_specialization_name" },
+        "contributorSpecializationBlurb": { "type": "string", "nullable": true, "stored": "contributor_specialization_blurb" }
+      }
+    },
+    "CachedTag": {
+      "group": "columns",
+      "doc": "A tag with how many readers applied it. Unlike the others, these keys are stored in camelCase.",
+      "fields": {
+        "tag": "string",
+        "tagSlug": "string",
+        "category": "string",
+        "categorySlug": "string",
+        "count": "int",
+        "spoilerRatio": "float"
+      }
+    },
+    "CachedTags": {
+      "group": "columns",
+      "doc": "Tags grouped by category: \"Genre\", \"Mood\", \"Tag\", \"Content Warning\", …",
+      "map": { "keyName": "category", "values": "CachedTag[]" }
+    },
+    "CachedGenre": {
+      "group": "columns",
+      "doc": "One of a reader's most-read genres, counted from the books they've read.",
+      "fields": {
+        "tag": "string",
+        "tagSlug": "string",
+        "count": { "type": "int", "doc": "How many of the reader's read books have this genre." }
+      }
+    },
+    "CachedSeries": {
+      "group": "columns",
+      "doc": "A series, as the featured-series column describes it.",
+      "fields": {
+        "id": "int",
+        "name": "string",
+        "slug": "string",
+        "booksCount": { "type": "int", "stored": "books_count" },
+        "primaryBooksCount": { "type": "int", "nullable": true, "stored": "primary_books_count", "doc": "Books in the main numbered run, leaving out novellas and extras." }
+      }
+    },
+    "CachedFeaturedSeries": {
+      "group": "columns",
+      "doc": "The series the site features for a book, e.g. \"Red Rising Saga\" #1. `{}` when it has none.",
+      "fields": {
+        "id": "int",
+        "series": "CachedSeries",
+        "position": { "type": "float", "nullable": true, "doc": "The book's number in the series." },
+        "details": { "type": "string", "nullable": true, "doc": "The position as written, e.g. \"1\" or \"1-3\"." },
+        "featured": "boolean",
+        "collection": "boolean",
+        "unreleased": "boolean"
+      }
+    },
+    "RatingCount": {
+      "group": "columns",
+      "doc": "How many ratings a book has at one star value (half stars included). The site writes both fields for every entry, and only for star values someone gave, so a histogram fills in the missing steps with zero.",
+      "fields": {
+        "rating": { "type": "float", "required": true },
+        "count": { "type": "int", "required": true }
+      }
+    },
+
+    "SearchImage": {
+      "group": "search",
+      "fields": {
+        "id": "int",
+        "url": "string",
+        "color": "string",
+        "colorName": "string",
+        "width": "int",
+        "height": "int"
+      }
+    },
+    "SearchFeaturedSeries": {
+      "group": "search",
+      "doc": "The series the site features for a book, as on `cachedFeaturedSeries`. `{}` when it has none.",
+      "fields": {
+        "id": "int",
+        "series": {
+          "type": "object",
+          "fields": { "id": "int", "name": "string", "slug": "string", "booksCount": "int", "primaryBooksCount": "int" }
+        },
+        "position": { "type": "float", "doc": "The book's number in the series." },
+        "details": { "type": "string", "doc": "The position as written, e.g. \"1\" or \"1-3\"." },
+        "featured": "boolean",
+        "collection": "boolean",
+        "unreleased": "boolean"
+      }
+    },
+    "SearchUserRef": {
+      "group": "search",
+      "fields": {
+        "id": "int",
+        "username": "string",
+        "name": "string",
+        "image": "SearchImage"
+      }
+    },
+    "BookHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "title": { "type": "string", "required": true },
+        "subtitle": "string",
+        "slug": "string",
+        "description": "string",
+        "releaseDate": "string",
+        "releaseYear": "int",
+        "pages": "int",
+        "image": "SearchImage",
+        "coverColor": "string",
+        "authorNames": "string[]",
+        "contributions": {
+          "type": "object[]",
+          "fields": {
+            "author": {
+              "type": "object",
+              "fields": { "id": "int", "name": "string", "slug": "string", "image": "SearchImage" }
+            },
+            "contribution": "string",
+            "contributorRoleId": "int",
+            "contributorRoleName": "string",
+            "primary": "boolean"
+          }
+        },
+        "isbns": "string[]",
+        "seriesIds": "int[]",
+        "seriesNames": "string[]",
+        "featuredSeries": "SearchFeaturedSeries",
+        "featuredSeriesPosition": "float",
+        "genres": "string[]",
+        "moods": "string[]",
+        "tags": "string[]",
+        "contentWarnings": "string[]",
+        "alternativeTitles": "string[]",
+        "bookCategoryId": "int",
+        "compilation": "boolean",
+        "hasAudiobook": "boolean",
+        "hasEbook": "boolean",
+        "rating": "float",
+        "ratingsCount": "int",
+        "reviewsCount": "int",
+        "usersCount": "int",
+        "usersReadCount": "int",
+        "listsCount": "int",
+        "promptsCount": "int",
+        "activitiesCount": "int"
+      }
+    },
+    "AuthorHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "name": { "type": "string", "required": true },
+        "namePersonal": "string",
+        "slug": "string",
+        "image": "SearchImage",
+        "alternateNames": "string[]",
+        "books": "string[]",
+        "booksCount": "int",
+        "seriesIds": "int[]",
+        "seriesNames": "string[]"
+      }
+    },
+    "CharacterHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "name": { "type": "string", "required": true },
+        "slug": "string",
+        "authorNames": "string[]",
+        "books": "string[]",
+        "booksCount": "int"
+      }
+    },
+    "ListHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "name": { "type": "string", "required": true },
+        "slug": "string",
+        "description": "string",
+        "books": "string[]",
+        "booksCount": "int",
+        "likesCount": "int",
+        "followersCount": "int",
+        "user": "SearchUserRef"
+      }
+    },
+    "PromptHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "question": { "type": "string", "required": true },
+        "slug": "string",
+        "books": "string[]",
+        "booksCount": "int",
+        "answersCount": "int",
+        "usersCount": "int",
+        "user": "SearchUserRef"
+      }
+    },
+    "PublisherHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "name": { "type": "string", "required": true },
+        "slug": "string",
+        "editionsCount": "int"
+      }
+    },
+    "SeriesHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "name": { "type": "string", "required": true },
+        "slug": "string",
+        "author": {
+          "type": "object",
+          "fields": { "id": "int", "name": "string", "slug": "string", "image": "SearchImage" }
+        },
+        "authorName": "string",
+        "books": "string[]",
+        "booksCount": "int",
+        "primaryBooksCount": "int",
+        "readersCount": "int"
+      }
+    },
+    "UserHit": {
+      "group": "search",
+      "fields": {
+        "id": { "type": "int", "required": true },
+        "username": { "type": "string", "required": true },
+        "name": "string",
+        "image": "SearchImage",
+        "flair": "string",
+        "location": "string",
+        "pro": "boolean",
+        "librarianRoles": "string[]",
+        "booksCount": "int",
+        "followersCount": "int",
+        "followedUsersCount": "int"
+      }
+    }
+  },
+
+  "columns": {
+    "$comment": "Which type each JSON column gets, by field name. The names are the same on every table that has them.",
+    "cachedImage": "CachedImage",
+    "cachedContributors": "CachedContributor[]",
+    "cachedTags": "CachedTags",
+    "cachedFeaturedSeries": "CachedFeaturedSeries",
+    "cachedHeaderImage": { "type": "CachedImage", "doc": "A book's wide banner image. `{}` when it has none, which is most books." },
+    "ratingsDistribution": { "type": "RatingCount[]", "doc": "A book's ratings per star value, lowest first, for a histogram. `[]` when it has none." },
+    "cachedSimilarBookIds": { "type": "int[]", "doc": "Up to 100 ids from Hardcover's recommendations, most similar first. `[]` until the site has built the list (see `books.similar`)." },
+    "cachedCover": { "type": "CachedImage", "doc": "A user's profile banner." },
+    "cachedGenres": { "type": "CachedGenre[]", "doc": "A user's most-read genres." },
+    "cachedBookIds": { "type": "int[]", "doc": "A vibe's matching books, best match first." }
+  }
+}

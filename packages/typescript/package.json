@@ -57,7 +57,7 @@
     "access": "public"
   },
   "scripts": {
-    "codegen": "node ../../scripts/case-operations.mjs --case camel --out .operations && node ../../scripts/validate-operations.mjs --dir .operations && graphql-codegen --config codegen.ts && node scripts/codegen-post.mjs && node scripts/gen-operation-docs.mjs && node scripts/gen-shared.mjs",
+    "codegen": "node ../../scripts/case-operations.mjs --case camel --out .operations && node ../../scripts/validate-operations.mjs --dir .operations && graphql-codegen --config codegen.ts && node scripts/codegen-post.mjs && node scripts/gen-operation-docs.mjs && node scripts/gen-shared.mjs && node scripts/gen-json-shapes.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

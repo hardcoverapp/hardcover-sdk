@@ -494,6 +494,15 @@ Added (2026-10-27): `books.ratings_distribution` is typed `RatingCount[]`
 selected by `BookDetail`. `UserProfile` selects `users.admin` (staff), readable
 with the same scopes as the rest of the profile.
 
+Moved to the shared layer (2026-12-14): the column types, the column table and
+the search hits live in `shared/json-shapes.json`, and each SDK generates them
+(TS `generated/json-shapes.ts`, Swift `Generated/JSONShapes.swift`), so no SDK
+keeps a hand-written copy. Field names are the camelCase ones SDKs expose;
+`stored` gives the key the API sends when it differs, which TS keeps as a
+deprecated alias and Swift maps with `CodingKeys`. Types say `int` or `float`,
+so typed languages don't guess. The generated TS types are identical to the
+hand-written ones they replaced (checked type by type).
+
 ## First consumers
 
 The first two official uses set v1 priorities. A feature either of them needs
