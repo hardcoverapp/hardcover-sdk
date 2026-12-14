@@ -49,6 +49,33 @@ query TrendingBookIds($duration: TrendingDuration = month, $limit: Int = 25, $of
   }
 }
 
+# Fastest growing books over a rolling window, ranked by the server (readers
+# gained, smoothed so tiny books don't top the list). Each entry carries its book.
+# The API returns at most 100 per call. since/as_of are the days the window covers.
+query BookGrowth($window: BookGrowthWindow = week, $limit: Int = 25, $offset: Int = 0) {
+  books_growth(window: $window, limit: $limit, offset: $offset) {
+    since
+    as_of
+    error
+    books {
+      gained
+      start_count
+      current_count
+      prior_count
+      start_on
+      percent
+      score
+      history {
+        date
+        count
+      }
+      book {
+        ...BookSummary
+      }
+    }
+  }
+}
+
 # Up to 100 ids from Hardcover's recommendations, most similar first; resolve
 # with GetBooks. The site builds the list when someone opens the book's page,
 # so it can be empty, and refreshes it monthly.

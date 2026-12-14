@@ -75,9 +75,12 @@ export type * from "./resources/search-types.ts";
 export {
   BooksResource,
   type Book,
+  type BookGrowthPage,
   type BookSummary,
   type Edition,
   type EditionWithBook,
+  type GrowingBook,
+  type GrowthOptions,
   type ExternalMatch,
   type FriendEntry,
   type ReleasedOptions,

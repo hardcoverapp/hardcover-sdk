@@ -48,6 +48,24 @@
         }
       },
       {
+        "name": "no daily entry when the app's requests don't count against a daily budget",
+        "in": {
+          "headers": {
+            "ratelimit-policy": "\"Free\";q=60;w=60;burst=10",
+            "ratelimit": "\"Free\";r=9;t=1"
+          }
+        },
+        "out": {
+          "tier": "Free",
+          "burst": {
+            "limit": 10,
+            "perMinute": 60,
+            "remaining": 9,
+            "resetSeconds": 1
+          }
+        }
+      },
+      {
         "name": "quoted tier name with a suffix",
         "in": {
           "headers": {
@@ -330,6 +348,24 @@
         }
       },
       {
+        "name": "legacy headers without the daily ones",
+        "in": {
+          "now": 1800000000,
+          "headers": {
+            "x-ratelimit-limit": "10",
+            "x-ratelimit-remaining": "7",
+            "x-ratelimit-reset": "1800000003"
+          }
+        },
+        "out": {
+          "burst": {
+            "limit": 10,
+            "remaining": 7,
+            "resetSeconds": 3
+          }
+        }
+      },
+      {
         "name": "legacy reset in the past clamps to 0",
         "in": {
           "now": 1800000000,
@@ -342,8 +378,7 @@
           "burst": {
             "limit": 10,
             "resetSeconds": 0
-          },
-          "daily": {}
+          }
         }
       },
       {
@@ -359,8 +394,7 @@
         "out": {
           "burst": {
             "limit": 10
-          },
-          "daily": {}
+          }
         }
       },
       {
@@ -376,8 +410,7 @@
         "out": {
           "burst": {
             "limit": 10
-          },
-          "daily": {}
+          }
         }
       },
       {
