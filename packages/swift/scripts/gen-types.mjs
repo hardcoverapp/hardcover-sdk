@@ -9,8 +9,8 @@
 // Rules:
 //   - A selection set that is only `...Fragment` uses the fragment's struct.
 //   - Anything else becomes a nested struct with fragment fields flattened in.
-//   - Nullable fields are optionals; jsonb `cached*` columns get the types in
-//     Core/JSONColumns.swift (the same table as TS core/json-columns.ts).
+//   - Nullable fields are optionals; jsonb `cached*` columns get the types
+//     generated from shared/json-shapes.json (Generated/JSONShapes.swift).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { walk } from "../../../scripts/lib.mjs";
@@ -39,19 +39,20 @@ const SCALARS = {
   timestamptz: "String",
 };
 
-// Which type each JSON column gets, by field name (TS: core/json-columns.ts JsonColumns).
-const JSON_COLUMNS = {
-  cachedImage: "CachedImage",
-  cachedContributors: "[CachedContributor]",
-  cachedTags: "CachedTags",
-  cachedFeaturedSeries: "CachedFeaturedSeries",
-  cachedHeaderImage: "CachedImage",
-  cachedSimilarBookIds: "[Int?]",
-  ratingsDistribution: "RatingsDistribution",
-  cachedCover: "CachedImage",
-  cachedGenres: "[CachedGenre]",
-  cachedBookIds: "[Int]",
-};
+// Which type each JSON column gets, by field name, from shared/json-shapes.json
+// (the same table TS generates as JsonColumns). Two Swift-only choices on top:
+// the ratings get the sorting RatingsDistribution wrapper (Core/JSONColumns.swift),
+// and the similar-book ids decode null items instead of failing on one.
+const SWIFT_COLUMNS = { ratingsDistribution: "RatingsDistribution", cachedSimilarBookIds: "[Int?]" };
+const SHAPE_SCALARS = { int: "Int", float: "Double", string: "String", boolean: "Bool" };
+const shapeType = (expression) => (expression.endsWith("[]") ? `[${shapeType(expression.slice(0, -2))}]` : SHAPE_SCALARS[expression] ?? expression);
+
+const jsonShapes = JSON.parse(readFileSync(new URL("../../shared/json-shapes.json", root), "utf8"));
+const JSON_COLUMNS = Object.fromEntries(
+  Object.entries(jsonShapes.columns)
+    .filter(([name]) => !name.startsWith("$"))
+    .map(([name, column]) => [name, SWIFT_COLUMNS[name] ?? shapeType(typeof column === "string" ? column : column.type)]),
+);
 
 // Names a nested struct may not take: they would shadow types the generated code uses.
 const RESERVED_TYPES = new Set(["String", "Int", "Double", "Bool", "Data", "Date", "URL", "JSONValue", "Optional", "Array", "Operation", "Type", "Self", "Protocol"]);
