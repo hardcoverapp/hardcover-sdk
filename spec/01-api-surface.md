@@ -118,7 +118,7 @@ From the operation map in `/capabilities`. Where the table has them,
 
 | Scope | Roots |
 |---|---|
-| `read:catalog` | books, editions, authors, series, book_series, contributions, characters, book_characters, publishers, tags, taggings, tag_categories, taggable_counts, images, links, languages, countries, reading_formats, privacy_settings, book_categories, book_collections, book_mappings, book_statuses, user_book_statuses, contributor_roles…, `books_trending` |
+| `read:catalog` | books, editions, authors, series, book_series, contributions, characters, book_characters, publishers, tags, taggings, tag_categories, taggable_counts, images, links, languages, countries, reading_formats, privacy_settings, book_categories, book_collections, book_mappings, book_statuses, user_book_statuses, contributor_roles…, `books_trending`, `books_growth` |
 | `read:catalog:search` | `search` |
 | `read:me` / `read:users` | me, users, users_by_pk |
 | `read:library` | user_books, user_book_reads |
@@ -150,7 +150,7 @@ confirmed against production):
 Not capped: `user_books` and the remaining tables. The `reader` base role is
 lower for `follows` and `user_book_reads` (100), but it's never issued in a
 token. `books_trending` (a Rails action, not a Hasura permission) returns at
-most 100 ids per call. Pagination helpers must stop at the cap instead of
+most 100 ids per call, and `books_growth` at most 100 entries. Pagination helpers must stop at the cap instead of
 looping forever, and a page shorter than the requested `limit` only means
 "done" when the limit was at or under the cap.
 
@@ -178,6 +178,7 @@ scope:
 | `insert_goal` / `update_goal` / `delete_goal` | `object: GoalInput!` / `id!` | `GoalIdType {id, errors, goal}` | write:goals |
 | `search` (query) | `query!, query_type, page, per_page, fields, weights, typos, sort, filter_by` | `SearchOutput {ids, results: jsonb, error, …}` | read:catalog:search |
 | `books_trending` (query) | `duration: TrendingDuration, limit, offset` (`from`/`to` deprecated) | `TrendingBookType {ids, error}` | read:catalog |
+| `books_growth` (query) | `window: BookGrowthWindow (week, month, year), limit, offset` | `BookGrowthType {since, as_of, books: [{book, gained, start_count, current_count, prior_count, start_on, percent, score, history: [{date, count}]}], error}` | read:catalog |
 
 Other groups for later SDK phases:
 

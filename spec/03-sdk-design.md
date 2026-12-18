@@ -494,6 +494,15 @@ Added (2026-10-27): `books.ratings_distribution` is typed `RatingCount[]`
 selected by `BookDetail`. `UserProfile` selects `users.admin` (staff), readable
 with the same scopes as the rest of the profile.
 
+Moved to the shared layer (2026-12-14): the column types, the column table and
+the search hits live in `shared/json-shapes.json`, and each SDK generates them
+(TS `generated/json-shapes.ts`, Swift `Generated/JSONShapes.swift`), so no SDK
+keeps a hand-written copy. Field names are the camelCase ones SDKs expose;
+`stored` gives the key the API sends when it differs, which TS keeps as a
+deprecated alias and Swift maps with `CodingKeys`. Types say `int` or `float`,
+so typed languages don't guess. The generated TS types are identical to the
+hand-written ones they replaced (checked type by type).
+
 ## First consumers
 
 The first two official uses set v1 priorities. A feature either of them needs
@@ -511,7 +520,7 @@ Each method notes its operation, its required scope and any extra requests.
 | Resource | Methods | Operations |
 |---|---|---|
 | `me` | `get()` (cached per client) | Me |
-| `books` | `get(id)`, `getBySlug(slug)`, `getMany(ids)` → `{ items, missing }` (in the order given, 1,000 ids per request; a failed request throws and never counts as missing), `editions(bookId, page)`, `findByIsbn(isbns)` (exact ISBN-13/10, spaces and hyphens fine), `edition(id)` (with its book), `friends(bookId)` (library entries of people you follow, with reviews; never private notes), `findByExternalIds(platform, ids)` (books other services know by their ids, e.g. `Platform.Goodreads`; one request for the list), `trending({ duration, limit, offset })` (2 requests: ids, then books, in trending order; `limit` capped at the API's 100), `released({ from, to, limit, offset })` (first released in the range, most readers first; reissues excluded), `similar(bookId, page)` (the site's similar books from `cached_similar_book_ids`, up to 100; 2 requests; `updatedAt` null until the site builds the list). Read-only; catalog writes need librarian roles and come later | GetBook, GetBookBySlug, GetBooks, GetEditionsForBook, FindEditionsByIsbn, GetEdition, FindBookMappings, GetFriendsForBook, TrendingBookIds, ReleasedBooks, SimilarBookIds |
+| `books` | `get(id)`, `getBySlug(slug)`, `getMany(ids)` → `{ items, missing }` (in the order given, 1,000 ids per request; a failed request throws and never counts as missing), `editions(bookId, page)`, `findByIsbn(isbns)` (exact ISBN-13/10, spaces and hyphens fine), `edition(id)` (with its book), `friends(bookId)` (library entries of people you follow, with reviews; never private notes), `findByExternalIds(platform, ids)` (books other services know by their ids, e.g. `Platform.Goodreads`; one request for the list), `trending({ duration, limit, offset })` (2 requests: ids, then books, in trending order; `limit` capped at the API's 100), `released({ from, to, limit, offset })` (first released in the range, most readers first; reissues excluded), `growth({ window, limit, offset })` (fastest growing over a rolling week, month or year, ranked by the server; one request, each entry with its book; `since`/`asOf` give the days covered; `limit` capped at the API's 100), `similar(bookId, page)` (the site's similar books from `cached_similar_book_ids`, up to 100; 2 requests; `updatedAt` null until the site builds the list). Read-only; catalog writes need librarian roles and come later | GetBook, GetBookBySlug, GetBooks, GetEditionsForBook, FindEditionsByIsbn, GetEdition, FindBookMappings, GetFriendsForBook, TrendingBookIds, ReleasedBooks, BookGrowth, SimilarBookIds |
 | `authors` | `get(id)`, `getBySlug(slug)`, `getMany(ids)` (as for books, 100 ids per request) (with `canonicalId` for merged duplicates), `books(authorId, page)` (each book once, most readers first, active books only), `series(authorId)` (by name) | GetAuthor, GetAuthorBySlug, GetAuthors, GetAuthorBooks, GetAuthorSeries |
 | `series` | `get(id)`, `getBySlug(slug)`, `getMany(ids)` (as for authors), `books(seriesId, page)` (every entry in position order, 50 per page by default, with `position`, `details`, `compilation`, `featured`; the site's reading order is server-side only, spec/06) | GetSeries, GetSeriesBySlug, GetSeriesByIds, GetSeriesBooks |
 | `users` | `get(id)`, `getByUsername(username)` (case-insensitive, leading @ fine), `followers(userId, page)`, `following(userId, page)`, `follow(userId)`, `unfollow(userId)`, `removeFollower(userId)` (someone who follows you), `block(userId, { type: BlockType.Full \| Invites })` (a full block ends follows both ways), `unblock(userId)` (finds the block ids, false if none), `blocked()` | GetUser, GetUserByUsername, GetFollowers, GetFollowing, FollowUser, UnfollowUser, BlockUser, UnblockUser, GetBlockedUsers |

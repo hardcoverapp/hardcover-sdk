@@ -86,6 +86,7 @@
         "books",
         "books_aggregate",
         "books_by_pk",
+        "books_growth",
         "books_trending",
         "characters",
         "characters_by_pk",
@@ -362,6 +363,7 @@
         "books",
         "books_aggregate",
         "books_by_pk",
+        "books_growth",
         "books_trending",
         "characters",
         "characters_by_pk",
@@ -444,6 +446,7 @@
         "books",
         "books_aggregate",
         "books_by_pk",
+        "books_growth",
         "books_trending",
         "characters",
         "characters_by_pk",
@@ -525,6 +528,7 @@
         "books",
         "books_aggregate",
         "books_by_pk",
+        "books_growth",
         "books_trending",
         "characters",
         "characters_by_pk",
@@ -938,7 +942,7 @@
     {
       "scope": "read:settings",
       "action": "read",
-      "description": "Your settings (release filters, Shelf Showdown preferences)",
+      "description": "Your settings (release filters, shopping preferences, Shelf Showdown preferences)",
       "implies": [],
       "operations": [
         "user_settings",
@@ -1689,6 +1693,14 @@
         "books"
       ],
       "calls_internal": false
+    },
+    {
+      "operation": "books_growth",
+      "type": "read",
+      "tables": [
+        "books"
+      ],
+      "calls_internal": true
     },
     {
       "operation": "books_trending",

@@ -95,16 +95,22 @@ export function parseRateLimit(
   if (limit === undefined && dailyLimit === undefined) return undefined;
 
   const resetIn = (epoch: number | undefined) => (epoch === undefined ? undefined : Math.max(0, epoch - nowSeconds));
-  return {
+  const state: RateLimitState = {
     burst: {
       limit,
       remaining: num(headers["x-ratelimit-remaining"]),
       resetSeconds: resetIn(num(headers["x-ratelimit-reset"])),
     },
-    daily: {
+  };
+
+  // The daily headers are left out when the app's requests don't count against a daily budget.
+  if (dailyLimit !== undefined) {
+    state.daily = {
       limit: dailyLimit,
       remaining: num(headers["x-ratelimit-daily-remaining"]),
       resetSeconds: resetIn(num(headers["x-ratelimit-daily-reset"])),
-    },
-  };
+    };
+  }
+
+  return state;
 }
